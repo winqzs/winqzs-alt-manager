@@ -1,0 +1,32 @@
+<Window x:Class="Winqz.Views.AddAccountWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Add account" Width="520" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False"
+        Background="{StaticResource Bg}" Foreground="{StaticResource Text}"
+        FontFamily="{StaticResource Sans}" FontSize="14" WindowStyle="None"
+        UseLayoutRounding="True">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="40" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="0" />
+    </WindowChrome.WindowChrome>
+
+    <Border BorderBrush="{StaticResource Line2}" BorderThickness="1" Padding="24">
+        <StackPanel>
+            <TextBlock Style="{StaticResource H2}" FontSize="20" Text="Add a Roblox account" />
+            <TextBlock Style="{StaticResource Sub}" Margin="0,8,0,16"
+                       Text="Paste the account's .ROBLOSECURITY cookie. Winqz checks it with Roblox, then stores it encrypted for your Windows user only. Anyone with this cookie can use the account, so never share it." />
+
+            <TextBlock Style="{StaticResource Sub}" Text="How to get it: sign in to roblox.com in a browser → F12 → Application (or Storage) → Cookies → https://www.roblox.com → copy the value of .ROBLOSECURITY." Margin="0,0,0,16" />
+
+            <TextBlock Text="Cookie" FontSize="13" Foreground="{StaticResource Muted}" Margin="0,0,0,6" />
+            <PasswordBox x:Name="CookieBox" Style="{StaticResource SecretBox}" />
+
+            <TextBlock x:Name="ErrorText" Foreground="{StaticResource Amber}" FontSize="13" TextWrapping="Wrap" Margin="0,10,0,0" Visibility="Collapsed" />
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                <Button Style="{StaticResource PillButton}" Content="Cancel" Height="40" Padding="18,0" Margin="0,0,8,0" IsCancel="True" Click="Cancel_Click" />
+                <Button x:Name="AddButton" Style="{StaticResource PrimaryButton}" Content="Check and add" Height="40" Padding="18,0" IsDefault="True" Click="Add_Click" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

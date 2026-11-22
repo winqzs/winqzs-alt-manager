@@ -1,0 +1,229 @@
+<UserControl x:Class="Winqz.Views.LiveView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="clr-namespace:Winqz.Services">
+    <UserControl.Resources>
+        <Style x:Key="Stat" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource Surface}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="Margin" Value="0,0,10,0" />
+        </Style>
+        <Style x:Key="OverlayButton" TargetType="Button" BasedOn="{StaticResource PillButton}">
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Height" Value="36" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="32,16,32,24" MaxWidth="1360">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource H1}" Text="Live view" />
+                <TextBlock Style="{StaticResource Sub}" Margin="0,4,0,0">
+                    <Run Text="{Binding App.Tracker.Running.Count, Mode=OneWay}" /><Run Text=" windows · previews only update while this tab or Home is open" />
+                </TextBlock>
+            </StackPanel>
+            <Border Grid.Column="1" Background="{StaticResource Surface}" BorderBrush="#232323" BorderThickness="1" CornerRadius="22" Padding="14,6,6,6" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Capture" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <Border Style="{StaticResource SegGroup}">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource Seg}" GroupName="CaptureRate" Content="1 fps"
+                                         IsChecked="{Binding App.Settings.CaptureFps, Converter={StaticResource Equals}, ConverterParameter=1}" />
+                            <RadioButton Style="{StaticResource Seg}" GroupName="CaptureRate" Content="2 fps"
+                                         IsChecked="{Binding App.Settings.CaptureFps, Converter={StaticResource Equals}, ConverterParameter=2}" />
+                            <RadioButton Style="{StaticResource Seg}" GroupName="CaptureRate" Content="5 fps"
+                                         IsChecked="{Binding App.Settings.CaptureFps, Converter={StaticResource Equals}, ConverterParameter=5}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Width="1" Height="22" Background="{StaticResource Line2}" Margin="12,0" />
+                    <Border Style="{StaticResource SegGroup}">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource Seg}" GroupName="LiveLayout" Content="Focus"
+                                         IsChecked="{Binding Layout, Converter={StaticResource Equals}, ConverterParameter=Focus}" />
+                            <RadioButton Style="{StaticResource Seg}" GroupName="LiveLayout" Content="Grid"
+                                         IsChecked="{Binding Layout, Converter={StaticResource Equals}, ConverterParameter=Grid}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Empty -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="40" VerticalAlignment="Top"
+                Visibility="{Binding App.Tracker.Running.Count, Converter={StaticResource ZeroToVis}}">
+            <StackPanel HorizontalAlignment="Center">
+                <TextBlock Style="{StaticResource H2}" Text="Nothing to watch yet" HorizontalAlignment="Center" />
+                <TextBlock Style="{StaticResource Sub}" Margin="0,6,0,0" HorizontalAlignment="Center" TextAlignment="Center"
+                           Text="Launched Roblox windows appear here. Turn on 'Hide Roblox windows' in Settings to keep them off your desktop." />
+            </StackPanel>
+        </Border>
+
+        <!-- Focus layout -->
+        <Grid Grid.Row="1">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding Layout}" Value="Focus" />
+                                <Condition Binding="{Binding HasFocused}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Visible" />
+                        </MultiDataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="280" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Border CornerRadius="18" BorderBrush="#262626" BorderThickness="1" Background="#111111" ClipToBounds="True">
+                <Grid>
+                    <Image Source="{Binding Focused.Preview}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                    <TextBlock Text="Waiting for the window to draw…" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Visibility="{Binding Focused.Preview, Converter={StaticResource NullToVis}, ConverterParameter=invert}" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14">
+                        <Border Style="{StaticResource Chip}" Padding="12,5" CornerRadius="13" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="7" Height="7" Fill="{StaticResource Green}" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Focused.Name}" FontWeight="SemiBold" FontSize="13" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Chip}" Padding="12,5" CornerRadius="13">
+                            <TextBlock Text="{Binding Focused.PlaceName}" FontSize="13" Foreground="#CFCFCF" />
+                        </Border>
+                    </StackPanel>
+                    <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="14" Background="#DB0A0A0A" BorderBrush="{StaticResource Line2}"
+                            BorderThickness="1" CornerRadius="23" Padding="5">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{StaticResource PrimaryButton}" Height="36" Content="Show window" Command="{Binding ShowWindowCommand}" CommandParameter="{Binding Focused}" Margin="0,0,4,0" />
+                            <Button Style="{StaticResource OverlayButton}" Content="Hide" Command="{Binding HideWindowCommand}" CommandParameter="{Binding Focused}" />
+                            <Button Style="{StaticResource OverlayButton}" Content="Screenshot" Command="{Binding ScreenshotCommand}" CommandParameter="{Binding Focused}" />
+                            <Button Style="{StaticResource OverlayButton}" Content="Rejoin" Command="{Binding RejoinCommand}" CommandParameter="{Binding Focused}" />
+                            <Button Style="{StaticResource OverlayButton}" Content="Close" Foreground="{StaticResource Red}" Command="{Binding CloseCommand}" CommandParameter="{Binding Focused}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,12,0,0">
+                <Border Style="{StaticResource Stat}"><StackPanel><TextBlock Text="Uptime" FontSize="12" Foreground="{StaticResource Muted}" /><TextBlock Style="{StaticResource Num}" FontSize="17" FontWeight="SemiBold" Text="{Binding Focused.Uptime}" /></StackPanel></Border>
+                <Border Style="{StaticResource Stat}"><StackPanel><TextBlock Text="CPU" FontSize="12" Foreground="{StaticResource Muted}" /><TextBlock Style="{StaticResource Num}" FontSize="17" FontWeight="SemiBold" Text="{Binding Focused.CpuText}" /></StackPanel></Border>
+                <Border Style="{StaticResource Stat}"><StackPanel><TextBlock Text="RAM" FontSize="12" Foreground="{StaticResource Muted}" /><TextBlock Style="{StaticResource Num}" FontSize="17" FontWeight="SemiBold" Text="{Binding Focused.RamText}" /></StackPanel></Border>
+                <Border Style="{StaticResource Stat}"><StackPanel><TextBlock Text="Process" FontSize="12" Foreground="{StaticResource Muted}" /><TextBlock Style="{StaticResource Num}" FontSize="17" FontWeight="SemiBold" Text="{Binding Focused.Pid}" /></StackPanel></Border>
+                <StackPanel VerticalAlignment="Center" Margin="6,0,0,0">
+                    <TextBlock Text="{Binding Message}" FontSize="12" Foreground="{StaticResource Muted}" />
+                    <Button Style="{StaticResource LinkButton}" Content="Open screenshots folder" Command="{Binding OpenScreenshotsCommand}" Margin="0,4,0,0" />
+                </StackPanel>
+            </StackPanel>
+
+            <ScrollViewer Grid.Column="2" Grid.RowSpan="2" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Others}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type svc:RobloxInstance}">
+                            <Button Command="{Binding DataContext.FocusCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                    Cursor="Hand" Margin="0,0,0,8">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="b" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="14" Padding="6">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Width="104" Height="58" CornerRadius="9" Background="#1A1A1A">
+                                                    <Border CornerRadius="9">
+                                                        <Border.Background><ImageBrush ImageSource="{Binding Preview}" Stretch="UniformToFill" /></Border.Background>
+                                                    </Border>
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{StaticResource Text}" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock FontSize="12" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis">
+                                                        <Run Text="{Binding PlaceName, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Uptime, Mode=OneWay}" />
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="b" Property="BorderBrush" Value="#3A3A3A" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- Grid layout -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                      Visibility="{Binding Layout, Converter={StaticResource EqualsToVis}, ConverterParameter=Grid}">
+            <ItemsControl ItemsSource="{Binding App.Tracker.Running}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type svc:RobloxInstance}">
+                        <Button Command="{Binding DataContext.FocusCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                Cursor="Hand" Margin="0,0,14,14" Width="420">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="b" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="16" Padding="6,6,6,12">
+                                        <StackPanel>
+                                            <Grid Height="230">
+                                                <Border CornerRadius="11" Background="#1A1A1A" />
+                                                <Border CornerRadius="11">
+                                                    <Border.Background><ImageBrush ImageSource="{Binding Preview}" Stretch="UniformToFill" /></Border.Background>
+                                                </Border>
+                                                <Border Style="{StaticResource Chip}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Ellipse Width="6" Height="6" Fill="{StaticResource Green}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                                        <TextBlock Text="{Binding Uptime}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Text}" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+                                            <Grid Margin="6,10,6,0">
+                                                <TextBlock Foreground="{StaticResource Text}" FontSize="13">
+                                                    <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" · " Foreground="{StaticResource Muted}" /><Run Text="{Binding PlaceName, Mode=OneWay}" Foreground="{StaticResource Muted}" />
+                                                </TextBlock>
+                                                <TextBlock HorizontalAlignment="Right" FontFamily="{StaticResource Mono}" FontSize="12" Foreground="{StaticResource Muted}">
+                                                    <Run Text="{Binding CpuText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding RamText, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="b" Property="BorderBrush" Value="#3A3A3A" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

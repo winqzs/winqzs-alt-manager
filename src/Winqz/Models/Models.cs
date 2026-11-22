@@ -1,0 +1,57 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+
+namespace Winqz.Models;
+
+/// <summary>A saved Roblox account. The login cookie is stored encrypted (DPAPI, current Windows user).</summary>
+public sealed class Account
+{
+    public long UserId { get; set; }
+    public string Username { get; set; } = "";
+    public string DisplayName { get; set; } = "";
+    public string Group { get; set; } = "";
+    public string Note { get; set; } = "";
+    public string ProtectedCookie { get; set; } = "";
+    public DateTimeOffset? LastLaunched { get; set; }
+    public DateTimeOffset? LastChecked { get; set; }
+    public bool LoginValid { get; set; } = true;
+}
+
+public sealed class SavedPlace
+{
+    public string Name { get; set; } = "";
+    public string Input { get; set; } = "";
+}
+
+/// <summary>Where to send an account: a place, optionally a private server.</summary>
+public sealed record PlaceTarget(long PlaceId, string? LinkCode, string Label);
+
+/// <summary>All user settings. Saved to %AppData%\Winqz\settings.json whenever a value changes.</summary>
+public sealed partial class AppSettings : ObservableObject
+{
+    // Launching
+    [ObservableProperty] private int _launchDelaySeconds = 45;
+    [ObservableProperty] private bool _randomizeDelay = true;
+    [ObservableProperty] private int _maxRunning = 8;
+    [ObservableProperty] private bool _autoRejoin = true;
+    [ObservableProperty] private int _maxRejoinAttempts = 3;
+
+    // Multi-Roblox
+    [ObservableProperty] private bool _multiRoblox = true;
+    [ObservableProperty] private bool _closeRobloxOnExit;
+    [ObservableProperty] private bool _renameWindows = true;
+
+    // Performance
+    [ObservableProperty] private int _fpsCap = 30; // 0 = leave Roblox's default
+    [ObservableProperty] private bool _lowGraphics = true;
+    [ObservableProperty] private bool _lowerPriority = true;
+    [ObservableProperty] private bool _pauseOnHighCpu = true;
+    [ObservableProperty] private int _cpuPauseThreshold = 85;
+    [ObservableProperty] private bool _restartOnHighRam;
+    [ObservableProperty] private double _ramLimitGb = 1.5;
+
+    // Live view
+    [ObservableProperty] private bool _hideWindows;
+    [ObservableProperty] private int _captureFps = 2;
+
+    public List<SavedPlace> SavedPlaces { get; set; } = new();
+}
