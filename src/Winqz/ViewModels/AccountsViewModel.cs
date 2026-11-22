@@ -48,13 +48,45 @@ public sealed partial class AccountsViewModel : ObservableObject
                || a.Note.Contains(Filter, StringComparison.OrdinalIgnoreCase);
     }
 
+    partial void OnSelectedChanged(AccountItem? oldValue, AccountItem? newValue)
+    {
+        if (oldValue != null) oldValue.IsSelected = false;
+        if (newValue != null) newValue.IsSelected = true;
+    }
+
     partial void OnFilterChanged(string value) => View.Refresh();
     partial void OnStatusFilterChanged(string value) => View.Refresh();
 
     [RelayCommand] private void Select(AccountItem a) => Selected = a;
 
+    public IReadOnlyList<string?> Palette => AccountItem.Palette;
+
+    [RelayCommand]
+    private void SetColor(string? color)
+    {
+        if (Selected != null) Selected.Color = string.IsNullOrEmpty(color) ? null : color;
+    }
+
+    /// <summary>Opens the real Roblox login page; falls back to pasting a cookie if asked.</summary>
     [RelayCommand]
     private void Add()
+    {
+        var login = new LoginWindow { Owner = Application.Current.MainWindow };
+        var ok = login.ShowDialog() == true;
+        if (!ok && login.WantsCookie)
+        {
+            PasteCookie();
+            return;
+        }
+        if (ok)
+        {
+            Selected = App.Accounts.LastOrDefault();
+            UpdateCount();
+        }
+    }
+
+    [RelayCommand]
+    private void PasteCookie()
     {
         var dlg = new AddAccountWindow { Owner = Application.Current.MainWindow };
         if (dlg.ShowDialog() == true)

@@ -118,6 +118,29 @@ public sealed partial class RobloxApi
         return name;
     }
 
+    private readonly ConcurrentDictionary<long, string?> _placeIcons = new();
+
+    /// <summary>Square game icon URL for a place (cached), or null.</summary>
+    public async Task<string?> GetPlaceIconAsync(long placeId, CancellationToken ct = default)
+    {
+        if (_placeIcons.TryGetValue(placeId, out var cached)) return cached;
+        string? url = null;
+        try
+        {
+            using var res = await Http.SendAsync(Request(HttpMethod.Get,
+                $"https://thumbnails.roblox.com/v1/places/gameicons?placeIds={placeId}&returnPolicy=PlaceHolder&size=50x50&format=Png&isCircular=false"), ct);
+            if (res.IsSuccessStatusCode)
+            {
+                using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync(ct));
+                var data = doc.RootElement.GetProperty("data");
+                if (data.GetArrayLength() > 0 && data[0].TryGetProperty("imageUrl", out var u)) url = u.GetString();
+            }
+        }
+        catch { /* icon is optional */ }
+        _placeIcons[placeId] = url;
+        return url;
+    }
+
     /// <summary>
     /// Understands a plain place ID, a roblox.com/games/ID link, and old-style private server links
     /// (…/games/ID?privateServerLinkCode=CODE).

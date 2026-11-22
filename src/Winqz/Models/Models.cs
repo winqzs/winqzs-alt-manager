@@ -14,16 +14,23 @@ public sealed class Account
     public DateTimeOffset? LastLaunched { get; set; }
     public DateTimeOffset? LastChecked { get; set; }
     public bool LoginValid { get; set; } = true;
+    /// <summary>Colour tag shown as a ring around the avatar (hex, or null for none).</summary>
+    public string? Color { get; set; }
+    /// <summary>Main accounts are skipped by "Select all".</summary>
+    public bool IsMain { get; set; }
 }
 
 public sealed class SavedPlace
 {
     public string Name { get; set; } = "";
     public string Input { get; set; } = "";
+    public string? IconUrl { get; set; }
+    /// <summary>User IDs of the accounts last launched into this place (for Quick play).</summary>
+    public List<long> PlayedWith { get; set; } = new();
 }
 
 /// <summary>Where to send an account: a place, optionally a private server.</summary>
-public sealed record PlaceTarget(long PlaceId, string? LinkCode, string Label);
+public sealed record PlaceTarget(long PlaceId, string? LinkCode, string Label, string? IconUrl = null);
 
 /// <summary>All user settings. Saved to %AppData%\Winqz\settings.json whenever a value changes.</summary>
 public sealed partial class AppSettings : ObservableObject
@@ -54,4 +61,5 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty] private int _captureFps = 2;
 
     public List<SavedPlace> SavedPlaces { get; set; } = new();
+    public List<SavedPlace> RecentPlaces { get; set; } = new();
 }

@@ -6,11 +6,13 @@ Built with C# / WPF on .NET 10.
 
 ## Features
 
-- **Home** — every running Roblox window as a live tile, PC usage (CPU, RAM, GPU, network), the launch queue with a countdown to the next account, recently closed windows with one-click relaunch, and an activity log.
-- **Launch** — pick accounts, paste a game link / place ID / private server link, set the wait between accounts, and see the launch timeline before you start.
+- **Loading screen** — animated splash while Winqz starts; asks for your password here if you've set one.
+- **Home** — live usage cards with graphs (CPU, memory, GPU, network, Roblox windows), every running window as a live tile, the launch queue with a countdown, recently closed windows with "Play again", and an activity log. Pop-up toasts for important events.
+- **Play** — *Who's playing?* (click account cards to pick them), *Where to?* (favourites, recent games with icons, or paste a link / place ID / private server), *Ready?* (lowest graphics, hide windows, random wait, auto-rejoin, wait slider, FPS cap, launch order). `Ctrl+Enter` to play.
 - **Live** — watch any window large (or all of them in a grid) without having Roblox on your desktop. Show/hide the real window, screenshot, rejoin or close it.
-- **Accounts** — add accounts by cookie, group and note them, check which logins have expired.
-- **Settings** — wait between launches (+ randomize), max windows at once, auto-rejoin after crashes, multi-Roblox, FPS cap, lowest graphics, process priority, pause launching on high CPU, restart windows that use too much RAM, hide Roblox windows, preview refresh rate.
+- **Accounts** — **Sign in with Roblox** (the real roblox.com login page opens inside Winqz) or paste a cookie; groups, notes, login checks.
+- **Settings** — launching, multi-Roblox, performance, live view, **security (password lock)**, app & data.
+- Keyboard: `Ctrl+1`…`Ctrl+5` switch tabs.
 
 ## Build and run
 
@@ -41,10 +43,18 @@ dotnet publish src/Winqz -c Release -o publish
 
 Everything lives in `%AppData%\Winqz`:
 
-- `accounts.json` — usernames, groups, notes, and each login cookie **encrypted with Windows DPAPI** for your Windows user. It can't be decrypted on another PC or by another Windows user.
-- `settings.json` — your settings and saved places.
+- `accounts.vault` — the whole account list (names, groups, notes, logins), encrypted:
+  1. **AES-256-GCM** over the entire list (tamper-checked). The key is a random device key, or — with the password lock on — derived from your password with **PBKDF2-SHA256, 600,000 rounds**.
+  2. Then **Windows DPAPI** for your Windows user, so a copied file can't be opened on another PC or account.
+  3. Each login cookie inside is DPAPI-protected again on its own.
+- `vault.key` — the random device key, itself DPAPI-protected (unused while a password lock is set).
+- `settings.json` — settings, favourite and recent places (no secrets).
 
-A `.ROBLOSECURITY` cookie gives full access to an account. Never share it or your `accounts.json`.
+**Sign in with Roblox** uses Roblox's own login page in a throw-away browser profile that is deleted afterwards. Your password goes only to Roblox; Winqz keeps just the login cookie Roblox returns.
+
+A `.ROBLOSECURITY` cookie gives full access to an account. Never share it. If you forget your Winqz password, the accounts can't be recovered — the splash screen offers to reset them.
+
+For testing, set `WINQZ_DATA_DIR` to use a different data folder.
 
 ## Known limits
 

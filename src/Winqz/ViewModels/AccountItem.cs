@@ -24,13 +24,42 @@ public sealed partial class AccountItem : ObservableObject
     [ObservableProperty] private string _status = AccountStatus.Idle;
     [ObservableProperty] private string _statusDetail = "";
     [ObservableProperty] private bool _isPicked;
+    [ObservableProperty] private bool _isSelected;
+    [ObservableProperty] private string? _color;
+    [ObservableProperty] private bool _isMain;
+
+    /// <summary>Colour tags you can give an account (null = none).</summary>
+    public static IReadOnlyList<string?> Palette { get; } = [null, "#3DDC84", "#7AA7FF", "#B69CFF", "#F472B6", "#F5A524", "#FF6B6B", "#EDEDED"];
 
     public AccountItem(Account model)
     {
         Model = model;
         _group = model.Group;
         _note = model.Note;
+        _color = model.Color;
+        _isMain = model.IsMain;
         _status = model.LoginValid ? AccountStatus.Idle : AccountStatus.LoginNeeded;
+    }
+
+    /// <summary>Ring drawn around the avatar; transparent when no colour is set.</summary>
+    public System.Windows.Media.Brush RingBrush => string.IsNullOrEmpty(Color)
+        ? System.Windows.Media.Brushes.Transparent
+        : (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString(Color)!;
+
+    public bool HasColor => !string.IsNullOrEmpty(Color);
+
+    partial void OnColorChanged(string? value)
+    {
+        Model.Color = value;
+        OnPropertyChanged(nameof(RingBrush));
+        OnPropertyChanged(nameof(HasColor));
+        AppState.Current.SaveAccounts();
+    }
+
+    partial void OnIsMainChanged(bool value)
+    {
+        Model.IsMain = value;
+        AppState.Current.SaveAccounts();
     }
 
     public string Username => Model.Username;
@@ -54,9 +83,20 @@ public sealed partial class AccountItem : ObservableObject
         AppState.Current.SaveAccounts();
     }
 
+    /// <summary>Short status for account cards.</summary>
+    public string CardStatus => Status switch
+    {
+        AccountStatus.Playing => "Already playing",
+        AccountStatus.Queued => "In launch queue",
+        AccountStatus.Starting => "Opening Roblox…",
+        AccountStatus.LoginNeeded => "Login expired",
+        _ => "Ready",
+    };
+
     partial void OnStatusChanged(string value)
     {
         OnPropertyChanged(nameof(CanLaunch));
+        OnPropertyChanged(nameof(CardStatus));
         if (value != AccountStatus.Idle) IsPicked = false;
     }
 

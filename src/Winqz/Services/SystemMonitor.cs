@@ -17,6 +17,59 @@ public sealed partial class SystemMonitor : ObservableObject, IDisposable
     [ObservableProperty] private double _netDownMBps;
     [ObservableProperty] private double _netUpMBps;
 
+    // Sparkline shapes in a 100 x 30 box (line, and the same line closed to the bottom for a filled area).
+    [ObservableProperty] private System.Windows.Media.PointCollection _cpuLine = new();
+    [ObservableProperty] private System.Windows.Media.PointCollection _cpuArea = new();
+    [ObservableProperty] private System.Windows.Media.PointCollection _gpuLine = new();
+    [ObservableProperty] private System.Windows.Media.PointCollection _gpuArea = new();
+    [ObservableProperty] private System.Windows.Media.PointCollection _netLine = new();
+    [ObservableProperty] private System.Windows.Media.PointCollection _netArea = new();
+    [ObservableProperty] private System.Windows.Media.PointCollection _ramLine = new();
+    [ObservableProperty] private System.Windows.Media.PointCollection _ramArea = new();
+
+    private const int HistoryLength = 60;
+    private readonly Queue<double> _cpuHist = new(), _gpuHist = new(), _netHist = new(), _ramHist = new();
+
+    private static void Push(Queue<double> q, double v)
+    {
+        // Start with a flat line at the first reading so graphs look complete straight away.
+        if (q.Count == 0)
+            for (var i = 0; i < HistoryLength - 1; i++) q.Enqueue(v);
+        q.Enqueue(v);
+        while (q.Count > HistoryLength) q.Dequeue();
+    }
+
+    private static (System.Windows.Media.PointCollection Line, System.Windows.Media.PointCollection Area) Shape(Queue<double> q, double max)
+    {
+        var line = new System.Windows.Media.PointCollection();
+        var values = q.ToArray();
+        var offset = HistoryLength - values.Length;
+        for (var i = 0; i < values.Length; i++)
+        {
+            var x = (offset + i) * 100.0 / (HistoryLength - 1);
+            var y = 30 - Math.Clamp(values[i] / max, 0, 1) * 28 - 1;
+            line.Add(new System.Windows.Point(x, y));
+        }
+        var area = new System.Windows.Media.PointCollection(line);
+        if (line.Count > 0)
+        {
+            area.Add(new System.Windows.Point(100, 30));
+            area.Add(new System.Windows.Point(line[0].X, 30));
+        }
+        line.Freeze();
+        area.Freeze();
+        return (line, area);
+    }
+
+    private void UpdateSparklines()
+    {
+        (CpuLine, CpuArea) = Shape(_cpuHist, 100);
+        (GpuLine, GpuArea) = Shape(_gpuHist, 100);
+        (RamLine, RamArea) = Shape(_ramHist, 100);
+        var netMax = Math.Max(1, _netHist.DefaultIfEmpty(0).Max() * 1.15);
+        (NetLine, NetArea) = Shape(_netHist, netMax);
+    }
+
     private readonly CancellationTokenSource _cts = new();
     private long _lastIdle, _lastKernel, _lastUser;
     private long _lastRx, _lastTx;
@@ -47,6 +100,12 @@ public sealed partial class SystemMonitor : ObservableObject, IDisposable
                 NetDownMBps = down;
                 NetUpMBps = up;
                 if (gpu is { } g) GpuPercent = g; else GpuAvailable = false;
+
+                Push(_cpuHist, cpu);
+                Push(_gpuHist, GpuPercent);
+                Push(_ramHist, RamPercent);
+                Push(_netHist, down);
+                UpdateSparklines();
             });
         }
     }

@@ -48,6 +48,14 @@ public sealed class EqualsConverter : IValueConverter
     }
 }
 
+/// <summary>Visible when the string is empty (for placeholder text).</summary>
+public sealed class EmptyToVisConverter : IValueConverter
+{
+    public object Convert(object? value, Type t, object? p, CultureInfo c) =>
+        string.IsNullOrEmpty(value as string) ? Visibility.Visible : Visibility.Collapsed;
+    public object ConvertBack(object value, Type t, object p, CultureInfo c) => throw new NotSupportedException();
+}
+
 public sealed class EqualsToVisConverter : IValueConverter
 {
     public object Convert(object? value, Type t, object? p, CultureInfo c) =>

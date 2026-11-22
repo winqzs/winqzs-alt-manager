@@ -13,12 +13,21 @@ public sealed record LogEntry(DateTime Time, string Text, bool IsProblem)
     public string TimeText => Time.ToString("HH:mm");
 }
 
+public enum ToastKind { Info, Success, Problem }
+
+public sealed record Toast(string Title, string Text, ToastKind Kind)
+{
+    public bool IsProblem => Kind == ToastKind.Problem;
+    public bool IsSuccess => Kind == ToastKind.Success;
+}
+
 /// <summary>The one place that owns accounts, settings and the running services.</summary>
 public sealed partial class AppState : ObservableObject, IDisposable
 {
     public static AppState Current { get; private set; } = null!;
 
-    public Storage Storage { get; } = new();
+    public Storage Storage { get; }
+    public Vault Vault { get; }
     public RobloxApi Api { get; } = new();
     public MultiRoblox Multi { get; } = new();
     public SystemMonitor Monitor { get; } = new();
@@ -28,16 +37,21 @@ public sealed partial class AppState : ObservableObject, IDisposable
 
     public ObservableCollection<AccountItem> Accounts { get; } = new();
     public ObservableCollection<LogEntry> Activity { get; } = new();
+    public ObservableCollection<Toast> Toasts { get; } = new();
 
     [ObservableProperty] private string _multiStatus = "Off";
+    [ObservableProperty] private bool _isPasswordLocked;
 
     private readonly DispatcherTimer _saveSettingsTimer;
 
-    public AppState()
+    public AppState(Storage storage, Vault vault, IEnumerable<Account> accounts)
     {
         Current = this;
+        Storage = storage;
+        Vault = vault;
+        IsPasswordLocked = vault.IsPasswordProtected;
         Settings = Storage.LoadSettings();
-        foreach (var a in Storage.LoadAccounts()) Accounts.Add(new AccountItem(a));
+        foreach (var a in accounts) Accounts.Add(new AccountItem(a));
         Tracker = new InstanceTracker(this);
         Queue = new LaunchQueue(this);
 
@@ -54,6 +68,7 @@ public sealed partial class AppState : ObservableObject, IDisposable
         if (Settings.MultiRoblox) EnableMulti();
         Monitor.Start();
         Tracker.Start();
+        RefreshStatuses();
         _ = RefreshAvatarsAsync();
     }
 
@@ -72,19 +87,44 @@ public sealed partial class AppState : ObservableObject, IDisposable
 
     private void EnableMulti()
     {
-        if (!Multi.Enable()) Log("Multi-Roblox: " + Multi.Status, problem: true);
+        if (!Multi.Enable()) Log("Multi-Roblox: " + Multi.Status, problem: true, toast: false);
         MultiStatus = Multi.Status;
     }
 
-    public void Log(string text, bool problem = false)
+    public void Log(string text, bool problem = false, bool toast = true)
     {
         Activity.Insert(0, new LogEntry(DateTime.Now, text, problem));
         while (Activity.Count > 200) Activity.RemoveAt(Activity.Count - 1);
+        if (problem && toast) Notify("Heads up", text, ToastKind.Problem);
+    }
+
+    /// <summary>Small message in the bottom-right corner that disappears by itself.</summary>
+    public void Notify(string title, string text, ToastKind kind = ToastKind.Info)
+    {
+        var toast = new Toast(title, text, kind);
+        Toasts.Add(toast);
+        while (Toasts.Count > 4) Toasts.RemoveAt(0);
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(kind == ToastKind.Problem ? 7 : 4.5) };
+        timer.Tick += (_, _) => { timer.Stop(); Toasts.Remove(toast); };
+        timer.Start();
     }
 
     // ---------- Accounts ----------
 
-    public void SaveAccounts() => Storage.SaveAccounts(Accounts.Select(a => a.Model));
+    public void SaveAccounts()
+    {
+        try { Vault.Save(Accounts.Select(a => a.Model)); }
+        catch (Exception ex) { Log("Couldn't save accounts: " + ex.Message, problem: true); }
+    }
+
+    public void SetVaultPassword(string? password)
+    {
+        Vault.SetPassword(password, Accounts.Select(a => a.Model));
+        IsPasswordLocked = Vault.IsPasswordProtected;
+        Notify(password == null ? "Password removed" : "Password set",
+            password == null ? "Accounts stay encrypted for your Windows user." : "Winqz will ask for it every time it opens.",
+            ToastKind.Success);
+    }
 
     /// <returns>An error message, or null when the account was added.</returns>
     public async Task<string?> AddAccountAsync(string cookie)
@@ -109,6 +149,7 @@ public sealed partial class AppState : ObservableObject, IDisposable
             SaveAccounts();
             RefreshStatuses();
             Log($"Updated login for {user.Name}");
+            Notify("Login updated", user.Name, ToastKind.Success);
             return null;
         }
 
@@ -122,9 +163,38 @@ public sealed partial class AppState : ObservableObject, IDisposable
         };
         Accounts.Add(new AccountItem(account));
         SaveAccounts();
+        RefreshStatuses();
         Log($"Added {user.Name}");
+        Notify("Account added", $"{user.Name} is ready to play", ToastKind.Success);
         _ = RefreshAvatarsAsync();
         return null;
+    }
+
+    /// <summary>Adds accounts from a backup; ones already here get their login and details updated.</summary>
+    public (int Added, int Updated) ImportAccounts(IEnumerable<Account> incoming)
+    {
+        int added = 0, updated = 0;
+        foreach (var acc in incoming)
+        {
+            var existing = Accounts.FirstOrDefault(a => a.UserId == acc.UserId);
+            if (existing == null)
+            {
+                Accounts.Add(new AccountItem(acc));
+                added++;
+                continue;
+            }
+            existing.Model.ProtectedCookie = acc.ProtectedCookie;
+            existing.Model.LoginValid = true;
+            if (string.IsNullOrEmpty(existing.Group)) existing.Group = acc.Group;
+            if (string.IsNullOrEmpty(existing.Note)) existing.Note = acc.Note;
+            existing.Color ??= acc.Color;
+            updated++;
+        }
+        SaveAccounts();
+        RefreshStatuses();
+        _ = RefreshAvatarsAsync();
+        Log($"Imported backup: {added} added, {updated} updated");
+        return (added, updated);
     }
 
     public void RemoveAccount(AccountItem account)
@@ -156,7 +226,15 @@ public sealed partial class AppState : ObservableObject, IDisposable
     {
         foreach (var a in Accounts.ToList()) await CheckLoginAsync(a);
         var bad = Accounts.Count(a => !a.Model.LoginValid);
-        Log(bad == 0 ? "All logins are valid" : $"{bad} account(s) need a new login", bad > 0);
+        if (bad == 0)
+        {
+            Log("All logins are valid");
+            Notify("All good", "Every login is still valid", ToastKind.Success);
+        }
+        else
+        {
+            Log($"{bad} account(s) need a new login", problem: true);
+        }
     }
 
     private async Task RefreshAvatarsAsync()
@@ -191,9 +269,32 @@ public sealed partial class AppState : ObservableObject, IDisposable
     {
         var parsed = RobloxApi.ParseDestination(input);
         if (parsed is not { } p) return null;
-        var name = await Api.GetPlaceNameAsync(p.PlaceId);
-        return new PlaceTarget(p.PlaceId, p.LinkCode, p.LinkCode != null ? name + " (private)" : name);
+        var nameTask = Api.GetPlaceNameAsync(p.PlaceId);
+        var iconTask = Api.GetPlaceIconAsync(p.PlaceId);
+        var name = await nameTask;
+        var icon = await iconTask;
+        return new PlaceTarget(p.PlaceId, p.LinkCode, p.LinkCode != null ? name + " (private)" : name, icon);
     }
+
+    public event Action? PlacesChanged;
+
+    public void RememberRecent(string input, PlaceTarget target, IEnumerable<long> userIds)
+    {
+        var ids = userIds.ToList();
+        var list = Settings.RecentPlaces;
+        list.RemoveAll(p => p.Input == input);
+        list.Insert(0, new SavedPlace { Name = target.Label, Input = input, IconUrl = target.IconUrl, PlayedWith = ids });
+        while (list.Count > 6) list.RemoveAt(list.Count - 1);
+        foreach (var fav in Settings.SavedPlaces.Where(p => p.Input == input))
+        {
+            fav.PlayedWith = ids;
+            fav.IconUrl ??= target.IconUrl;
+        }
+        SaveSettingsNow();
+        PlacesChanged?.Invoke();
+    }
+
+    public void NotifyPlacesChanged() => PlacesChanged?.Invoke();
 
     public async Task LaunchAsync(QueuedLaunch item)
     {

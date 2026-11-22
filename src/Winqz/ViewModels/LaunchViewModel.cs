@@ -10,6 +10,7 @@ namespace Winqz.ViewModels;
 
 public sealed record TimelineRow(string Name, string At);
 
+/// <summary>The Play tab: who's playing, where to, ready.</summary>
 public sealed partial class LaunchViewModel : ObservableObject
 {
     private readonly Action<string> _navigate;
@@ -17,15 +18,22 @@ public sealed partial class LaunchViewModel : ObservableObject
     public ListCollectionView AccountsView { get; }
     public ObservableCollection<string> Groups { get; } = new();
     public ObservableCollection<SavedPlace> SavedPlaces { get; }
+    public ObservableCollection<SavedPlace> RecentPlaces { get; }
     public ObservableCollection<TimelineRow> Timeline { get; } = new();
 
     [ObservableProperty] private string _filter = "";
     [ObservableProperty] private string _destination = "";
-    [ObservableProperty] private string _destinationInfo = "Paste a game link or place ID";
+    [ObservableProperty] private string _destinationInfo = "";
+    [ObservableProperty] private string? _destinationIcon;
+    [ObservableProperty] private string? _destinationName;
     [ObservableProperty] private bool _destinationOk;
+    [ObservableProperty] private bool _destinationBad;
+    [ObservableProperty] private bool _isResolving;
     [ObservableProperty] private int _pickedCount;
+    [ObservableProperty] private string _pickedText = "";
     [ObservableProperty] private string _summary = "";
-    [ObservableProperty] private bool _isBusy;
+    [ObservableProperty] private string _launchText = "Pick who's playing";
+    [ObservableProperty] private bool _showMore;
 
     private PlaceTarget? _target;
     private CancellationTokenSource? _resolveCts;
@@ -36,6 +44,7 @@ public sealed partial class LaunchViewModel : ObservableObject
         _navigate = navigate;
         AccountsView = new ListCollectionView(app.Accounts) { Filter = FilterAccount };
         SavedPlaces = new ObservableCollection<SavedPlace>(app.Settings.SavedPlaces);
+        RecentPlaces = new ObservableCollection<SavedPlace>(app.Settings.RecentPlaces);
 
         foreach (var a in app.Accounts) a.PropertyChanged += OnAccountChanged;
         app.Accounts.CollectionChanged += (_, e) =>
@@ -47,7 +56,8 @@ public sealed partial class LaunchViewModel : ObservableObject
         {
             if (e.PropertyName is nameof(AppSettings.LaunchDelaySeconds) or nameof(AppSettings.RandomizeDelay)) Recalculate();
         };
-        if (SavedPlaces.Count > 0) Destination = SavedPlaces[0].Input;
+        var first = RecentPlaces.FirstOrDefault() ?? SavedPlaces.FirstOrDefault();
+        if (first != null) Destination = first.Input;
         Recalculate();
     }
 
@@ -63,6 +73,8 @@ public sealed partial class LaunchViewModel : ObservableObject
     private bool FilterAccount(object o) =>
         o is AccountItem a && (string.IsNullOrWhiteSpace(Filter)
             || a.Username.Contains(Filter, StringComparison.OrdinalIgnoreCase)
+            || a.DisplayName.Contains(Filter, StringComparison.OrdinalIgnoreCase)
+            || a.UserId.ToString().Contains(Filter)
             || a.Group.Contains(Filter, StringComparison.OrdinalIgnoreCase)
             || a.Note.Contains(Filter, StringComparison.OrdinalIgnoreCase));
 
@@ -79,6 +91,8 @@ public sealed partial class LaunchViewModel : ObservableObject
     {
         var picked = Picked();
         PickedCount = picked.Count;
+        PickedText = $"{picked.Count} of {App.Accounts.Count} picked";
+
         Timeline.Clear();
         var delay = App.Settings.LaunchDelaySeconds;
         for (var i = 0; i < picked.Count; i++)
@@ -88,9 +102,14 @@ public sealed partial class LaunchViewModel : ObservableObject
         }
         var total = Math.Max(0, picked.Count - 1) * delay;
         Summary = picked.Count == 0
-            ? "Pick at least one account"
-            : $"About {picked.Count * 0.55:0.#} GB more RAM · all open within {total / 60}m {total % 60:00}s" +
+            ? "Nobody picked yet"
+            : $"About {picked.Count * 0.55:0.#} GB more RAM · all in within {total / 60}m {total % 60:00}s" +
               (App.Settings.RandomizeDelay ? " (±10 s each)" : "");
+
+        LaunchText = picked.Count == 0 ? "Pick who's playing"
+            : _target == null ? "Choose where to play"
+            : picked.Count == 1 ? "Play 1 account"
+            : $"Play {picked.Count} accounts";
         LaunchCommand.NotifyCanExecuteChanged();
     }
 
@@ -102,35 +121,49 @@ public sealed partial class LaunchViewModel : ObservableObject
         var cts = _resolveCts = new CancellationTokenSource();
         _target = null;
         DestinationOk = false;
-        LaunchCommand.NotifyCanExecuteChanged();
+        DestinationBad = false;
+        DestinationIcon = null;
+        DestinationName = null;
+        Recalculate();
 
-        if (string.IsNullOrWhiteSpace(input)) { DestinationInfo = "Paste a game link or place ID"; return; }
+        if (string.IsNullOrWhiteSpace(input)) { DestinationInfo = ""; return; }
         if (RobloxApi.ParseDestination(input) is null)
         {
-            DestinationInfo = "Use a roblox.com/games/… link, a private server link with privateServerLinkCode, or a place ID";
+            DestinationBad = true;
+            DestinationInfo = "Use a roblox.com/games/… link, a private server link (privateServerLinkCode=…) or a place ID";
             return;
         }
 
+        IsResolving = true;
         DestinationInfo = "Looking up game…";
         try { await Task.Delay(300, cts.Token); } catch (TaskCanceledException) { return; }
         var target = await App.ResolveTargetAsync(input);
         if (cts.IsCancellationRequested) return;
+        IsResolving = false;
         _target = target;
         DestinationOk = target != null;
-        DestinationInfo = target != null ? $"{target.Label} · place {target.PlaceId}" : "Couldn't read that destination";
-        LaunchCommand.NotifyCanExecuteChanged();
+        DestinationBad = target == null;
+        DestinationIcon = target?.IconUrl;
+        DestinationName = target?.Label;
+        DestinationInfo = target != null ? $"Place {target.PlaceId}" + (target.LinkCode != null ? " · private server" : "") : "Couldn't read that destination";
+        Recalculate();
     }
 
     [RelayCommand] private void UsePlace(SavedPlace place) => Destination = place.Input;
+    [RelayCommand] private void ClearDestination() => Destination = "";
+    [RelayCommand] private void ToggleMore() => ShowMore = !ShowMore;
 
     [RelayCommand]
     private void SavePlace()
     {
-        if (_target == null || SavedPlaces.Any(p => p.Input == Destination)) return;
-        var place = new SavedPlace { Name = _target.Label, Input = Destination.Trim() };
+        if (_target == null || SavedPlaces.Any(p => p.Input == Destination.Trim())) return;
+        var place = new SavedPlace { Name = _target.Label, Input = Destination.Trim(), IconUrl = _target.IconUrl };
+        place.PlayedWith = App.Settings.RecentPlaces.FirstOrDefault(r => r.Input == place.Input)?.PlayedWith.ToList() ?? new();
         SavedPlaces.Add(place);
         App.Settings.SavedPlaces.Add(place);
         App.SaveSettingsNow();
+        App.NotifyPlacesChanged();
+        App.Notify("Saved to favourites", _target.Label, ToastKind.Success);
     }
 
     [RelayCommand]
@@ -139,6 +172,7 @@ public sealed partial class LaunchViewModel : ObservableObject
         SavedPlaces.Remove(place);
         App.Settings.SavedPlaces.Remove(place);
         App.SaveSettingsNow();
+        App.NotifyPlacesChanged();
     }
 
     [RelayCommand]
@@ -148,28 +182,41 @@ public sealed partial class LaunchViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void PickAllIdle()
+    private void SelectAll()
     {
-        foreach (var a in App.Accounts) a.IsPicked = a.CanLaunch;
+        // Main accounts are left out on purpose; tick them by hand.
+        var launchable = App.Accounts.Where(a => a.CanLaunch && !a.IsMain && FilterAccount(a)).ToList();
+        var allPicked = launchable.Count > 0 && launchable.All(a => a.IsPicked);
+        foreach (var a in launchable) a.IsPicked = !allPicked;
     }
 
     [RelayCommand]
-    private void ClearPicks()
+    private void Toggle(AccountItem a)
     {
-        foreach (var a in App.Accounts) a.IsPicked = false;
+        if (a.CanLaunch) a.IsPicked = !a.IsPicked;
     }
 
-    private bool CanLaunch() => PickedCount > 0 && _target != null && !IsBusy;
+    [RelayCommand] private void AddAccount() => _navigate(Pages.Accounts);
+
+    private bool CanLaunch() => PickedCount > 0 && _target != null;
 
     [RelayCommand(CanExecute = nameof(CanLaunch))]
     private void Launch()
     {
         if (_target == null) return;
-        foreach (var a in Picked())
+        var picked = Picked();
+        foreach (var a in picked)
         {
             App.Queue.Enqueue(a, _target);
             a.IsPicked = false;
         }
+
+        App.RememberRecent(Destination.Trim(), _target, picked.Select(a => a.UserId));
+        RecentPlaces.Clear();
+        foreach (var p in App.Settings.RecentPlaces) RecentPlaces.Add(p);
+
+        App.Notify(picked.Count == 1 ? "Launching 1 account" : $"Launching {picked.Count} accounts",
+            $"{_target.Label} · {App.Settings.LaunchDelaySeconds}s apart", ToastKind.Success);
         _navigate(Pages.Home);
     }
 }

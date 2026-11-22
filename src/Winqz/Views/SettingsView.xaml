@@ -23,6 +23,40 @@
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="18" />
         </Style>
+        <!-- Clickable preset card; Tag="on" marks the active one -->
+        <Style x:Key="PresetCard" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{StaticResource Text}" />
+            <Setter Property="Margin" Value="0,0,12,0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="b" CornerRadius="18" BorderThickness="1.5" BorderBrush="#26262A" Background="{StaticResource CardBg}" Padding="18,16">
+                            <Grid>
+                                <ContentPresenter />
+                                <Border x:Name="dot" Width="20" Height="20" CornerRadius="10" BorderBrush="#4A4A4E" BorderThickness="1.5"
+                                        HorizontalAlignment="Right" VerticalAlignment="Top">
+                                    <Path x:Name="tick" Data="M5,12 L10,17 L19,7" Stroke="{StaticResource Bg}" StrokeThickness="3.2" Stretch="Uniform" Margin="4.5" Visibility="Collapsed"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="b" Property="BorderBrush" Value="#3C3C42" />
+                            </Trigger>
+                            <Trigger Property="Tag" Value="on">
+                                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Text}" />
+                                <Setter TargetName="b" Property="Background" Value="#1C1C1F" />
+                                <Setter TargetName="dot" Property="Background" Value="{StaticResource Text}" />
+                                <Setter TargetName="dot" Property="BorderBrush" Value="{StaticResource Text}" />
+                                <Setter TargetName="tick" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="NumBox" TargetType="TextBox" BasedOn="{StaticResource FieldBox}">
             <Setter Property="Width" Value="76" />
             <Setter Property="FontFamily" Value="{StaticResource Mono}" />
@@ -47,7 +81,9 @@
                 <RadioButton Style="{StaticResource SideTab}" Content="Multi-Roblox" IsChecked="{Binding Category, Converter={StaticResource Equals}, ConverterParameter=Multi-Roblox}" />
                 <RadioButton Style="{StaticResource SideTab}" Content="Performance" IsChecked="{Binding Category, Converter={StaticResource Equals}, ConverterParameter=Performance}" />
                 <RadioButton Style="{StaticResource SideTab}" Content="Live view" IsChecked="{Binding Category, Converter={StaticResource Equals}, ConverterParameter='Live view'}" />
+                <RadioButton Style="{StaticResource SideTab}" Content="Security" IsChecked="{Binding Category, Converter={StaticResource Equals}, ConverterParameter=Security}" />
                 <RadioButton Style="{StaticResource SideTab}" Content="App &amp; data" IsChecked="{Binding Category, Converter={StaticResource Equals}, ConverterParameter=App}" />
+                <RadioButton Style="{StaticResource SideTab}" Content="Shortcuts" IsChecked="{Binding Category, Converter={StaticResource Equals}, ConverterParameter=Shortcuts}" />
             </StackPanel>
 
             <StackPanel Grid.Column="2" Margin="0,58,0,0">
@@ -134,7 +170,74 @@
 
                 <!-- Performance -->
                 <StackPanel Visibility="{Binding Category, Converter={StaticResource EqualsToVis}, ConverterParameter=Performance}">
-                    <TextBlock Style="{StaticResource H2}" FontSize="20" Text="Performance" Margin="0,0,0,14" />
+                    <TextBlock Style="{StaticResource H2}" FontSize="20" Text="Performance" Margin="0,0,0,6" />
+                    <TextBlock Style="{StaticResource RowHelp}" Margin="0,0,0,14" Text="Pick how hard Winqz pushes your PC. A preset sets the options below — you can still change any of them after." />
+
+                    <UniformGrid Columns="3" Margin="0,0,-12,0">
+                        <Button Command="{Binding ApplyPresetCommand}" CommandParameter="max">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PresetCard}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ActivePreset}" Value="max"><Setter Property="Tag" Value="on" /></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel>
+                                <TextBlock Text="Max accounts" FontSize="16" FontWeight="Bold" />
+                                <TextBlock Text="Most windows, least detail." Style="{StaticResource RowHelp}" Margin="0,4,0,12" />
+                                <TextBlock FontSize="22" FontWeight="SemiBold" FontFamily="{StaticResource Mono}">
+                                    <Run Text="~" Foreground="{StaticResource Muted}" /><Run Text="{Binding MaxRoom, Mode=OneWay}" /><Run Text=" windows" FontSize="13" Foreground="{StaticResource Muted}" FontFamily="{StaticResource Sans}" />
+                                </TextBlock>
+                                <TextBlock Text="15 FPS · lowest graphics · hidden windows · low priority" FontSize="12" Foreground="{StaticResource TextSoft}" TextWrapping="Wrap" Margin="0,10,0,0" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding ApplyPresetCommand}" CommandParameter="balanced">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PresetCard}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ActivePreset}" Value="balanced"><Setter Property="Tag" Value="on" /></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Balanced" FontSize="16" FontWeight="Bold" />
+                                    <Border Background="#13241A" CornerRadius="8" Padding="7,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Recommended" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Green}" />
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="Good start for most PCs." Style="{StaticResource RowHelp}" Margin="0,4,0,12" />
+                                <TextBlock FontSize="22" FontWeight="SemiBold" FontFamily="{StaticResource Mono}">
+                                    <Run Text="~" Foreground="{StaticResource Muted}" /><Run Text="{Binding BalancedRoom, Mode=OneWay}" /><Run Text=" windows" FontSize="13" Foreground="{StaticResource Muted}" FontFamily="{StaticResource Sans}" />
+                                </TextBlock>
+                                <TextBlock Text="30 FPS · lowest graphics · windows stay on screen" FontSize="12" Foreground="{StaticResource TextSoft}" TextWrapping="Wrap" Margin="0,10,0,0" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding ApplyPresetCommand}" CommandParameter="defaults">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PresetCard}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ActivePreset}" Value="defaults"><Setter Property="Tag" Value="on" /></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel>
+                                <TextBlock Text="Roblox defaults" FontSize="16" FontWeight="Bold" />
+                                <TextBlock Text="Winqz leaves Roblox as it is." Style="{StaticResource RowHelp}" Margin="0,4,0,12" />
+                                <TextBlock FontSize="22" FontWeight="SemiBold" FontFamily="{StaticResource Mono}">
+                                    <Run Text="~" Foreground="{StaticResource Muted}" /><Run Text="{Binding DefaultRoom, Mode=OneWay}" /><Run Text=" windows" FontSize="13" Foreground="{StaticResource Muted}" FontFamily="{StaticResource Sans}" />
+                                </TextBlock>
+                                <TextBlock Text="No FPS cap · your own graphics · normal priority" FontSize="12" Foreground="{StaticResource TextSoft}" TextWrapping="Wrap" Margin="0,10,0,0" />
+                            </StackPanel>
+                        </Button>
+                    </UniformGrid>
+                    <StackPanel Orientation="Horizontal" Margin="2,10,0,18">
+                        <Path Style="{StaticResource Icon}" Data="{StaticResource IconCpu}" Width="12" Height="12" Stroke="{StaticResource Muted}" StrokeThickness="1.8" Margin="0,0,8,0" />
+                        <TextBlock FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap">
+                            <Run Text="This PC: " /><Run Text="{Binding Pc.Summary, Mode=OneWay}" /><Run Text=" · rough estimates — real numbers depend on the game." />
+                        </TextBlock>
+                    </StackPanel>
+
                     <Border Style="{StaticResource Section}">
                         <StackPanel>
                             <Border Style="{StaticResource Row}">
@@ -208,6 +311,126 @@
                                 </DockPanel>
                             </Border>
                         </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Security -->
+                <StackPanel Visibility="{Binding Category, Converter={StaticResource EqualsToVis}, ConverterParameter=Security}">
+                    <TextBlock Style="{StaticResource H2}" FontSize="20" Text="Security" Margin="0,0,0,14" />
+
+                    <Border Style="{StaticResource Card}" Padding="22" Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="52" Height="52" CornerRadius="16" Background="#13241A" VerticalAlignment="Top" Margin="0,0,18,0">
+                                <Path Style="{StaticResource Icon}" Data="{StaticResource IconLock}" Width="22" Height="22" Stroke="{StaticResource Green}" StrokeThickness="1.8" />
+                            </Border>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock FontSize="17" FontWeight="SemiBold">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="Accounts are encrypted" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding App.IsPasswordLocked}" Value="True">
+                                                    <Setter Property="Text" Value="Accounts are encrypted and password-locked" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource RowHelp}" Margin="0,6,0,0"
+                                           Text="The whole accounts file (names, notes and logins) is encrypted with AES-256-GCM and then locked to your Windows user with DPAPI. A copy of the file is useless on another PC or Windows account." />
+                                <TextBlock Style="{StaticResource RowHelp}" Margin="0,6,0,0"
+                                           Text="Add a password so it can't be opened even from your own Windows account without it. The key is made from your password with PBKDF2-SHA256 (600,000 rounds)." />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource Section}">
+                        <StackPanel>
+                            <Border Style="{StaticResource Row}">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Style="{StaticResource PillButton}" Content="Remove" Margin="0,0,8,0" Command="{Binding RemovePasswordCommand}"
+                                                Visibility="{Binding App.IsPasswordLocked, Converter={StaticResource BoolToVis}}" />
+                                        <Button Command="{Binding SetPasswordCommand}">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+                                                    <Setter Property="Content" Value="Set password" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding App.IsPasswordLocked}" Value="True">
+                                                            <Setter Property="Content" Value="Change password" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource RowTitle}" Text="Password lock" />
+                                        <TextBlock>
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource RowHelp}">
+                                                    <Setter Property="Text" Value="Off — Winqz opens without asking." />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding App.IsPasswordLocked}" Value="True">
+                                                            <Setter Property="Text" Value="On — Winqz asks for your password every time it opens." />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource Row}">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Style="{StaticResource PillButton}" Content="Import…" Margin="0,0,8,0" Command="{Binding ImportBackupCommand}" />
+                                        <Button Style="{StaticResource PillButton}" Content="Export…" Command="{Binding ExportBackupCommand}" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource RowTitle}" Text="Backup file" />
+                                        <TextBlock Style="{StaticResource RowHelp}" Text="One password-protected .winqz file with every account, its login, group, note and colour. Use it to move to a new PC or as a safety copy." />
+                                        <TextBlock Text="Working… (encrypting takes a moment)" FontSize="12" Foreground="{StaticResource TextSoft}" Margin="0,4,0,0"
+                                                   Visibility="{Binding IsBackupBusy, Converter={StaticResource BoolToVis}}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource Row}" BorderThickness="0">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource RowTitle}" Text="Signing in" />
+                                    <TextBlock Style="{StaticResource RowHelp}" Text="'Sign in with Roblox' uses Roblox's own login page in a private browser that is wiped afterwards. Your password goes only to Roblox — Winqz never sees or stores it." />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Shortcuts -->
+                <StackPanel Visibility="{Binding Category, Converter={StaticResource EqualsToVis}, ConverterParameter=Shortcuts}">
+                    <TextBlock Style="{StaticResource H2}" FontSize="20" Text="Shortcuts" Margin="0,0,0,14" />
+                    <Border Style="{StaticResource Section}">
+                        <ItemsControl>
+                            <ItemsControl.Resources>
+                                <Style x:Key="Kbd" TargetType="Border">
+                                    <Setter Property="Background" Value="#1C1C1E" />
+                                    <Setter Property="BorderBrush" Value="#2E2E32" />
+                                    <Setter Property="BorderThickness" Value="1" />
+                                    <Setter Property="CornerRadius" Value="6" />
+                                    <Setter Property="Padding" Value="8,2" />
+                                    <Setter Property="Margin" Value="4,0,0,0" />
+                                </Style>
+                            </ItemsControl.Resources>
+                            <Border Style="{StaticResource Row}"><DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Border Style="{StaticResource Kbd}"><TextBlock Text="Ctrl" FontFamily="{StaticResource Mono}" FontSize="12" /></Border><Border Style="{StaticResource Kbd}"><TextBlock Text="1" FontFamily="{StaticResource Mono}" FontSize="12" /></Border></StackPanel><TextBlock Text="Go to Home" VerticalAlignment="Center" /></DockPanel></Border>
+                            <Border Style="{StaticResource Row}"><DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Border Style="{StaticResource Kbd}"><TextBlock Text="Ctrl" FontFamily="{StaticResource Mono}" FontSize="12" /></Border><Border Style="{StaticResource Kbd}"><TextBlock Text="2" FontFamily="{StaticResource Mono}" FontSize="12" /></Border></StackPanel><TextBlock Text="Go to Play" VerticalAlignment="Center" /></DockPanel></Border>
+                            <Border Style="{StaticResource Row}"><DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Border Style="{StaticResource Kbd}"><TextBlock Text="Ctrl" FontFamily="{StaticResource Mono}" FontSize="12" /></Border><Border Style="{StaticResource Kbd}"><TextBlock Text="3" FontFamily="{StaticResource Mono}" FontSize="12" /></Border></StackPanel><TextBlock Text="Go to Live view" VerticalAlignment="Center" /></DockPanel></Border>
+                            <Border Style="{StaticResource Row}"><DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Border Style="{StaticResource Kbd}"><TextBlock Text="Ctrl" FontFamily="{StaticResource Mono}" FontSize="12" /></Border><Border Style="{StaticResource Kbd}"><TextBlock Text="4" FontFamily="{StaticResource Mono}" FontSize="12" /></Border></StackPanel><TextBlock Text="Go to Accounts" VerticalAlignment="Center" /></DockPanel></Border>
+                            <Border Style="{StaticResource Row}"><DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Border Style="{StaticResource Kbd}"><TextBlock Text="Ctrl" FontFamily="{StaticResource Mono}" FontSize="12" /></Border><Border Style="{StaticResource Kbd}"><TextBlock Text="5" FontFamily="{StaticResource Mono}" FontSize="12" /></Border></StackPanel><TextBlock Text="Go to Settings" VerticalAlignment="Center" /></DockPanel></Border>
+                            <Border Style="{StaticResource Row}" BorderThickness="0"><DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Border Style="{StaticResource Kbd}"><TextBlock Text="Ctrl" FontFamily="{StaticResource Mono}" FontSize="12" /></Border><Border Style="{StaticResource Kbd}"><TextBlock Text="Enter" FontFamily="{StaticResource Mono}" FontSize="12" /></Border></StackPanel><TextBlock Text="Play the picked accounts (on the Play tab)" VerticalAlignment="Center" /></DockPanel></Border>
+                        </ItemsControl>
                     </Border>
                 </StackPanel>
 

@@ -20,6 +20,42 @@
     <SolidColorBrush x:Key="Red" Color="#FF8A80" />
     <SolidColorBrush x:Key="Blue" Color="#7AA7FF" />
 
+    <!-- Depth: soft light from the top of the window, and cards that catch it -->
+    <RadialGradientBrush x:Key="AppBg" GradientOrigin="0.5,0" Center="0.5,0" RadiusX="0.85" RadiusY="0.75">
+        <GradientStop Color="#1A1A1F" Offset="0" />
+        <GradientStop Color="#0E0E10" Offset="0.55" />
+        <GradientStop Color="#0A0A0A" Offset="1" />
+    </RadialGradientBrush>
+    <LinearGradientBrush x:Key="CardBg" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#161617" Offset="0" />
+        <GradientStop Color="#101011" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="CardEdge" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#2C2C2E" Offset="0" />
+        <GradientStop Color="#1A1A1B" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SparkFill" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#40FFFFFF" Offset="0" />
+        <GradientStop Color="#00FFFFFF" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SparkFillGreen" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#553DDC84" Offset="0" />
+        <GradientStop Color="#003DDC84" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SparkFillBlue" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#557AA7FF" Offset="0" />
+        <GradientStop Color="#007AA7FF" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SparkFillViolet" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#55B69CFF" Offset="0" />
+        <GradientStop Color="#00B69CFF" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Violet" Color="#B69CFF" />
+    <LinearGradientBrush x:Key="TileShade" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#00000000" Offset="0.45" />
+        <GradientStop Color="#CC000000" Offset="1" />
+    </LinearGradientBrush>
+
     <FontFamily x:Key="Sans">Segoe UI Variable Text, Segoe UI</FontFamily>
     <FontFamily x:Key="Mono">Cascadia Mono, Consolas</FontFamily>
 
@@ -36,6 +72,17 @@
     <Geometry x:Key="IconMax">M5,5 L19,5 L19,19 L5,19 Z</Geometry>
     <Geometry x:Key="IconRefresh">M20,12 A8,8 0 1 1 17.7,6.3 M20,4 L20,9 L15,9</Geometry>
     <Geometry x:Key="IconSearch">M11,4 A7,7 0 1 1 10.99,4 Z M20,20 L16.5,16.5</Geometry>
+    <Geometry x:Key="IconCpu">M7,7 L17,7 L17,17 L7,17 Z M10,10 L14,10 L14,14 L10,14 Z M9,3 L9,7 M15,3 L15,7 M9,17 L9,21 M15,17 L15,21 M3,9 L7,9 M3,15 L7,15 M17,9 L21,9 M17,15 L21,15</Geometry>
+    <Geometry x:Key="IconMemory">M3,7 L21,7 L21,16 L3,16 Z M7,16 L7,19 M12,16 L12,19 M17,16 L17,19 M7,10 L7,13 M11,10 L11,13 M15,10 L15,13</Geometry>
+    <Geometry x:Key="IconGpu">M3,6 L21,6 L21,17 L3,17 Z M14,11.5 A3,3 0 1 1 13.99,11.5 Z M6,17 L6,20 M3,9 L1,9</Geometry>
+    <Geometry x:Key="IconNet">M12,4 L12,20 M6,14 L12,20 L18,14</Geometry>
+    <Geometry x:Key="IconStack">M12,3 L21,8 L12,13 L3,8 Z M3,12 L12,17 L21,12 M3,16 L12,21 L21,16</Geometry>
+    <Geometry x:Key="IconCheck">M5,12 L10,17 L19,7</Geometry>
+    <Geometry x:Key="IconLock">M5,11 L19,11 L19,21 L5,21 Z M8,11 L8,8 A4,4 0 0 1 16,8 L16,11</Geometry>
+    <Geometry x:Key="IconGlobe">M12,3 A9,9 0 1 1 11.99,3 Z M3,12 L21,12 M12,3 C15,6 15,18 12,21 C9,18 9,6 12,3</Geometry>
+    <Geometry x:Key="IconClock">M12,3 A9,9 0 1 1 11.99,3 Z M12,7 L12,12 L15,14</Geometry>
+    <Geometry x:Key="IconStar">M12,3 L14.6,8.6 L20.6,9.2 L16,13.3 L17.4,19.3 L12,16.2 L6.6,19.3 L8,13.3 L3.4,9.2 L9.4,8.6 Z</Geometry>
+    <Geometry x:Key="IconKey">M8,14 A4,4 0 1 1 7.99,14 Z M11,12 L20,3 M17,6 L20,9 M15,8 L17,10</Geometry>
     <Geometry x:Key="IconTrash">M4,7 L20,7 M9,7 L9,4 L15,4 L15,7 M6,7 L7,20 L17,20 L18,7</Geometry>
 
     <!-- Text -->
@@ -61,10 +108,10 @@
 
     <!-- Surfaces -->
     <Style x:Key="Card" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource Surface}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+        <Setter Property="Background" Value="{StaticResource CardBg}" />
+        <Setter Property="BorderBrush" Value="{StaticResource CardEdge}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="CornerRadius" Value="18" />
         <Setter Property="Padding" Value="18" />
     </Style>
     <Style x:Key="Chip" TargetType="Border">
@@ -257,6 +304,46 @@
                 <Setter Property="Background" Value="#1C1C1C" />
                 <Setter Property="Foreground" Value="#FFFFFF" />
                 <Setter Property="FontWeight" Value="SemiBold" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Pill you can toggle on/off (shows a tick when on) -->
+    <Style x:Key="ToggleChip" TargetType="ToggleButton">
+        <Setter Property="Foreground" Value="{StaticResource TextSoft}" />
+        <Setter Property="Background" Value="#151515" />
+        <Setter Property="BorderBrush" Value="{StaticResource Line2}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Margin" Value="0,0,6,6" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                            CornerRadius="15" Height="30" Padding="11,0,12,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Path x:Name="tick" Data="M5,12 L10,17 L19,7" Stroke="{TemplateBinding Foreground}" StrokeThickness="2.6" Width="10" Height="10"
+                                  Stretch="Uniform" Margin="0,0,7,0" Visibility="Collapsed" StrokeEndLineCap="Round" StrokeStartLineCap="Round" />
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="tick" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="BorderBrush" Value="#3A3A3A" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter Property="Background" Value="#242426" />
+                <Setter Property="Foreground" Value="#FFFFFF" />
+                <Setter Property="BorderBrush" Value="#3C3C40" />
             </Trigger>
         </Style.Triggers>
     </Style>

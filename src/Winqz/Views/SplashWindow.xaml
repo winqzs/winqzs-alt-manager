@@ -1,0 +1,93 @@
+<Window x:Class="Winqz.Views.SplashWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Winqz" Width="440" Height="380"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
+        Icon="/Assets/winqz.ico" FontFamily="{StaticResource Sans}" Foreground="{StaticResource Text}"
+        UseLayoutRounding="True">
+
+    <Border x:Name="Card" CornerRadius="24" BorderBrush="#262626" BorderThickness="1" Margin="10">
+        <Border.Background>
+            <RadialGradientBrush GradientOrigin="0.5,0" Center="0.5,0" RadiusX="1.1" RadiusY="0.9">
+                <GradientStop Color="#1D1D22" Offset="0" />
+                <GradientStop Color="#0C0C0C" Offset="1" />
+            </RadialGradientBrush>
+        </Border.Background>
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="24" ShadowDepth="0" Opacity="0.6" Color="Black" />
+        </Border.Effect>
+
+        <Grid Margin="32,36,32,28">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Logo with spinning ring -->
+            <Grid Width="112" Height="112" HorizontalAlignment="Center">
+                <Ellipse Stroke="#1F1F1F" StrokeThickness="2" />
+                <Ellipse x:Name="Ring" StrokeThickness="2.5" StrokeDashArray="18 60" StrokeDashCap="Round" RenderTransformOrigin="0.5,0.5">
+                    <Ellipse.Stroke>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#FFFFFFFF" Offset="0" />
+                            <GradientStop Color="#33FFFFFF" Offset="1" />
+                        </LinearGradientBrush>
+                    </Ellipse.Stroke>
+                    <Ellipse.RenderTransform><RotateTransform x:Name="RingRotate" /></Ellipse.RenderTransform>
+                </Ellipse>
+                <Image x:Name="Logo" Source="/Assets/logo.png" Width="64" Height="64" RenderTransformOrigin="0.5,0.5" RenderOptions.BitmapScalingMode="HighQuality">
+                    <Image.RenderTransform><ScaleTransform x:Name="LogoScale" /></Image.RenderTransform>
+                    <Image.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="0" Opacity="0.35" Color="White" /></Image.Effect>
+                </Image>
+            </Grid>
+
+            <StackPanel Grid.Row="1" HorizontalAlignment="Center" Margin="0,22,0,0">
+                <TextBlock Text="winqz" FontSize="30" FontWeight="Bold" HorizontalAlignment="Center" />
+                <TextBlock Text="ALT MANAGER" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" Margin="0,2,0,0">
+                    <TextBlock.LayoutTransform><ScaleTransform ScaleX="1" /></TextBlock.LayoutTransform>
+                </TextBlock>
+            </StackPanel>
+
+            <!-- Loading -->
+            <StackPanel x:Name="LoadingPanel" Grid.Row="2" VerticalAlignment="Bottom">
+                <Border Width="220" Height="3" CornerRadius="2" Background="#1F1F1F" ClipToBounds="True" HorizontalAlignment="Center">
+                    <Rectangle Width="90" HorizontalAlignment="Left">
+                        <Rectangle.Fill>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#00FFFFFF" Offset="0" />
+                                <GradientStop Color="#FFFFFFFF" Offset="0.5" />
+                                <GradientStop Color="#00FFFFFF" Offset="1" />
+                            </LinearGradientBrush>
+                        </Rectangle.Fill>
+                        <Rectangle.RenderTransform><TranslateTransform x:Name="ShimmerMove" X="-90" /></Rectangle.RenderTransform>
+                    </Rectangle>
+                </Border>
+                <TextBlock x:Name="StatusText" Text="Starting…" FontSize="12" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" Margin="0,12,0,0" />
+            </StackPanel>
+
+            <!-- Password unlock -->
+            <StackPanel x:Name="PasswordPanel" Grid.Row="2" VerticalAlignment="Bottom" Visibility="Collapsed">
+                <StackPanel.RenderTransform><TranslateTransform x:Name="ShakeMove" /></StackPanel.RenderTransform>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <PasswordBox x:Name="PasswordInput" Style="{StaticResource SecretBox}" KeyDown="PasswordInput_KeyDown" />
+                    <Button x:Name="UnlockButton" Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="Unlock" Height="40" Padding="18,0" Margin="8,0,0,0" Click="Unlock_Click" />
+                </Grid>
+                <Grid Margin="2,10,2,0">
+                    <TextBlock x:Name="PasswordMessage" Text="Your accounts are locked with a password." FontSize="12" Foreground="{StaticResource Muted}" />
+                    <Button Style="{StaticResource LinkButton}" Content="Forgot it?" FontSize="12" HorizontalAlignment="Right" Click="Forgot_Click" />
+                </Grid>
+            </StackPanel>
+
+            <Button Grid.Row="0" Style="{StaticResource ChromeButton}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-24,-20,0"
+                    Click="Close_Click" ToolTip="Quit">
+                <Path Style="{StaticResource Icon}" Data="{StaticResource IconClose}" Width="11" Height="11" />
+            </Button>
+        </Grid>
+    </Border>
+</Window>

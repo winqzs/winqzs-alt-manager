@@ -18,13 +18,16 @@
 
         <DataTemplate x:Key="Avatar" DataType="{x:Type vm:AccountItem}">
             <Grid>
-                <Ellipse Fill="#262626" />
-                <TextBlock Text="{Binding Initials}" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                <Ellipse>
-                    <Ellipse.Fill>
-                        <ImageBrush ImageSource="{Binding AvatarUrl, TargetNullValue={x:Null}}" Stretch="UniformToFill" />
-                    </Ellipse.Fill>
-                </Ellipse>
+                <Ellipse Stroke="{Binding RingBrush}" StrokeThickness="2.5" />
+                <Grid Margin="4">
+                    <Ellipse Fill="#262626" />
+                    <TextBlock Text="{Binding Initials}" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Ellipse>
+                        <Ellipse.Fill>
+                            <ImageBrush ImageSource="{Binding AvatarUrl, TargetNullValue={x:Null}}" Stretch="UniformToFill" />
+                        </Ellipse.Fill>
+                    </Ellipse>
+                </Grid>
             </Grid>
         </DataTemplate>
     </UserControl.Resources>
@@ -48,10 +51,16 @@
                         <TextBlock Text="Check all logins" />
                     </StackPanel>
                 </Button>
+                <Button Style="{StaticResource PillButton}" Height="40" Padding="16,0" Margin="0,0,8,0" Command="{Binding PasteCookieCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource Icon}" Data="{StaticResource IconKey}" Width="13" Height="13" Margin="0,0,8,0" />
+                        <TextBlock Text="Paste cookie" />
+                    </StackPanel>
+                </Button>
                 <Button Style="{StaticResource PrimaryButton}" Height="40" Padding="18,0" Command="{Binding AddCommand}">
                     <StackPanel Orientation="Horizontal">
                         <Path Style="{StaticResource Icon}" Data="{StaticResource IconPlus}" Width="12" Height="12" StrokeThickness="2.6" Margin="0,0,8,0" Stroke="{StaticResource Bg}" />
-                        <TextBlock Text="Add account" />
+                        <TextBlock Text="Sign in with Roblox" />
                     </StackPanel>
                 </Button>
             </StackPanel>
@@ -89,7 +98,8 @@
                 <Grid>
                     <StackPanel Margin="24" Visibility="{Binding App.Accounts.Count, Converter={StaticResource ZeroToVis}}">
                         <TextBlock Style="{StaticResource H2}" Text="No accounts yet" />
-                        <TextBlock Style="{StaticResource Sub}" Margin="0,6,0,0" Text="Click Add account and paste the account's .ROBLOSECURITY cookie. It's encrypted and only stored on this PC." />
+                        <TextBlock Style="{StaticResource Sub}" Margin="0,6,0,14" Text="Click 'Sign in with Roblox' and log in like normal. Winqz saves the login encrypted on this PC." />
+                        <Button Style="{StaticResource PrimaryButton}" Content="Sign in with Roblox" Command="{Binding AddCommand}" HorizontalAlignment="Left" Height="40" Padding="18,0" />
                     </StackPanel>
                     <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="640">
                         <ItemsControl ItemsSource="{Binding View}">
@@ -121,8 +131,11 @@
                                                 </Border>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="row" Property="Background" Value="#161616" />
+                                                        <Setter TargetName="row" Property="Background" Value="#161617" />
                                                     </Trigger>
+                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter TargetName="row" Property="Background" Value="#1D1D20" />
+                                                    </DataTrigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
                                         </Button.Template>
@@ -168,6 +181,43 @@
                     <TextBox Style="{StaticResource FieldBox}" Text="{Binding Group, UpdateSourceTrigger=LostFocus}" />
                     <TextBlock Style="{StaticResource Sub}" Text="Note" Margin="0,12,0,6" />
                     <TextBox Style="{StaticResource FieldBox}" Text="{Binding Note, UpdateSourceTrigger=LostFocus}" />
+
+                    <TextBlock Style="{StaticResource Sub}" Text="Colour tag" Margin="0,14,0,8" />
+                    <ItemsControl ItemsSource="{Binding DataContext.Palette, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Cursor="Hand" Margin="0,0,8,0" ToolTip="{Binding TargetNullValue='No colour'}"
+                                        Command="{Binding DataContext.SetColorCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Grid Width="26" Height="26">
+                                                <Ellipse x:Name="sw" Fill="{Binding TargetNullValue=#00000000}" Stroke="#3A3A3E" StrokeThickness="1.5" />
+                                                <Path x:Name="none" Data="M7,19 L19,7" Stroke="#6A6A6E" StrokeThickness="1.6" Stretch="Uniform" Margin="7" Visibility="Collapsed" />
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                                                    <Setter TargetName="sw" Property="Fill" Value="Transparent" />
+                                                    <Setter TargetName="none" Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="sw" Property="Stroke" Value="{StaticResource Text}" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <DockPanel Margin="0,16,0,0">
+                        <CheckBox Style="{StaticResource Switch}" DockPanel.Dock="Right" IsChecked="{Binding IsMain}" />
+                        <StackPanel>
+                            <TextBlock Text="Main account" FontWeight="SemiBold" />
+                            <TextBlock Style="{StaticResource Sub}" Text="Left out of 'Select all' so it isn't launched by accident." />
+                        </StackPanel>
+                    </DockPanel>
 
                     <Border Height="1" Background="{StaticResource Line}" Margin="0,18,0,12" />
                     <StackPanel Orientation="Horizontal">
