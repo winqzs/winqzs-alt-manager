@@ -1,0 +1,1 @@
+# winqzs-alt-manager
