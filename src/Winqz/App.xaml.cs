@@ -16,7 +16,13 @@ public partial class App : Application
         base.OnStartup(e);
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
         DispatcherUnhandledException += OnUnhandled;
+        TaskScheduler.UnobservedTaskException += (_, ev) => { OnBackgroundError(ev.Exception, "task"); ev.SetObserved(); };
+        AppDomain.CurrentDomain.UnhandledException += (_, ev) =>
+        {
+            if (ev.ExceptionObject is Exception ex) AppLog.Write(LogLevel.Error, "Fatal crash", ex);
+        };
 
+        CleanBrowserProfiles(includeCurrent: false);
         var splash = new SplashWindow();
         splash.Show();
         var minimumSplash = Task.Delay(1400); // long enough to read, short enough not to annoy
@@ -71,12 +77,36 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         _state?.Dispose();
+        CleanBrowserProfiles(includeCurrent: true);
         base.OnExit(e);
+    }
+
+    /// <summary>The Browse tab's private profile holds a login while Winqz runs; remove it (and leftovers from earlier runs).</summary>
+    private static void CleanBrowserProfiles(bool includeCurrent)
+    {
+        try
+        {
+            var root = Path.GetDirectoryName(BrowseView.ProfileDir)!;
+            if (!Directory.Exists(root)) return;
+            foreach (var dir in Directory.GetDirectories(root))
+            {
+                if (!includeCurrent && dir == BrowseView.ProfileDir) continue;
+                try { Directory.Delete(dir, recursive: true); } catch { /* browser still closing */ }
+            }
+        }
+        catch { }
     }
 
     private void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        _state?.Log("Unexpected error: " + e.Exception.Message, problem: true);
+        if (_state != null) _state.LogError("Unexpected error: " + e.Exception.Message, e.Exception);
+        else AppLog.Write(LogLevel.Error, "Unexpected error before startup finished", e.Exception);
         e.Handled = true;
+    }
+
+    private void OnBackgroundError(Exception ex, string where)
+    {
+        if (_state != null) _state.LogError($"Background error ({where}): {ex.Message}", ex, toast: false);
+        else AppLog.Write(LogLevel.Error, $"Background error ({where})", ex);
     }
 }

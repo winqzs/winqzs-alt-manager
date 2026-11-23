@@ -8,9 +8,14 @@ using Winqz.ViewModels;
 
 namespace Winqz.Services;
 
-public sealed record LogEntry(DateTime Time, string Text, bool IsProblem)
+public sealed record LogEntry(DateTime Time, string Text, LogLevel Level, string? Details = null)
 {
+    public bool IsProblem => Level != LogLevel.Info;
+    public bool IsError => Level == LogLevel.Error;
+    public bool HasDetails => !string.IsNullOrEmpty(Details);
     public string TimeText => Time.ToString("HH:mm");
+    public string FullTimeText => Time.ToString("HH:mm:ss");
+    public string LevelText => Level switch { LogLevel.Error => "ERROR", LogLevel.Warning => "WARN", _ => "INFO" };
 }
 
 public enum ToastKind { Info, Success, Problem }
@@ -34,6 +39,7 @@ public sealed partial class AppState : ObservableObject, IDisposable
     public AppSettings Settings { get; }
     public InstanceTracker Tracker { get; }
     public LaunchQueue Queue { get; }
+    public WindowActions Windows { get; }
 
     public ObservableCollection<AccountItem> Accounts { get; } = new();
     public ObservableCollection<LogEntry> Activity { get; } = new();
@@ -48,12 +54,15 @@ public sealed partial class AppState : ObservableObject, IDisposable
     {
         Current = this;
         Storage = storage;
+        AppLog.Init(storage.Dir);
+        AppLog.Write(LogLevel.Info, $"Winqz started (v{typeof(AppState).Assembly.GetName().Version})");
         Vault = vault;
         IsPasswordLocked = vault.IsPasswordProtected;
         Settings = Storage.LoadSettings();
         foreach (var a in accounts) Accounts.Add(new AccountItem(a));
         Tracker = new InstanceTracker(this);
         Queue = new LaunchQueue(this);
+        Windows = new WindowActions(this);
 
         _saveSettingsTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(600) };
         _saveSettingsTimer.Tick += (_, _) => { _saveSettingsTimer.Stop(); Storage.SaveSettings(Settings); };
@@ -70,6 +79,38 @@ public sealed partial class AppState : ObservableObject, IDisposable
         Tracker.Start();
         RefreshStatuses();
         _ = RefreshAvatarsAsync();
+
+        var presenceTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(60) };
+        presenceTimer.Tick += async (_, _) => await RefreshPresenceAsync();
+        presenceTimer.Start();
+        _ = RefreshPresenceAsync();
+    }
+
+    private bool _presenceBusy;
+
+    /// <summary>Asks Roblox where each account is (signed in as that account, so the server ID is visible).</summary>
+    public async Task RefreshPresenceAsync()
+    {
+        if (_presenceBusy) return;
+        _presenceBusy = true;
+        try
+        {
+            foreach (var a in Accounts.ToList())
+            {
+                if (!a.Model.LoginValid) { a.SetPresence(null); continue; }
+                try
+                {
+                    var p = await Api.GetOwnPresenceAsync(Storage.Unprotect(a.Model.ProtectedCookie), a.UserId);
+                    a.SetPresence(p);
+                }
+                catch (Exception ex)
+                {
+                    AppLog.Write(LogLevel.Warning, $"Presence check failed for {a.Username}", ex);
+                }
+                await Task.Delay(250);
+            }
+        }
+        finally { _presenceBusy = false; }
     }
 
     public void SaveSettingsNow() => Storage.SaveSettings(Settings);
@@ -91,11 +132,24 @@ public sealed partial class AppState : ObservableObject, IDisposable
         MultiStatus = Multi.Status;
     }
 
-    public void Log(string text, bool problem = false, bool toast = true)
+    public void Log(string text, bool problem = false, bool toast = true) =>
+        Add(new LogEntry(DateTime.Now, text, problem ? LogLevel.Warning : LogLevel.Info), toast && problem);
+
+    /// <summary>An error with full details, shown on the Debug tab and written to the log file.</summary>
+    public void LogError(string text, Exception? ex = null, bool toast = true) =>
+        Add(new LogEntry(DateTime.Now, text, LogLevel.Error, ex?.ToString()), toast, ex);
+
+    private void Add(LogEntry entry, bool toast, Exception? ex = null)
     {
-        Activity.Insert(0, new LogEntry(DateTime.Now, text, problem));
-        while (Activity.Count > 200) Activity.RemoveAt(Activity.Count - 1);
-        if (problem && toast) Notify("Heads up", text, ToastKind.Problem);
+        AppLog.Write(entry.Level, entry.Text, ex);
+        void Insert()
+        {
+            Activity.Insert(0, entry);
+            while (Activity.Count > 500) Activity.RemoveAt(Activity.Count - 1);
+            if (toast) Notify(entry.IsError ? "Something went wrong" : "Heads up", entry.Text, ToastKind.Problem);
+        }
+        var d = System.Windows.Application.Current?.Dispatcher;
+        if (d == null || d.CheckAccess()) Insert(); else d.BeginInvoke(Insert);
     }
 
     /// <summary>Small message in the bottom-right corner that disappears by itself.</summary>
@@ -259,7 +313,7 @@ public sealed partial class AppState : ObservableObject, IDisposable
             else if (Tracker.IsPending(a)) { a.Status = AccountStatus.Starting; a.StatusDetail = "Opening Roblox…"; }
             else if (Queue.Items.Any(q => q.Account == a)) { a.Status = AccountStatus.Queued; a.StatusDetail = "In launch queue"; }
             else if (!a.Model.LoginValid) { a.Status = AccountStatus.LoginNeeded; a.StatusDetail = "Login expired"; }
-            else { a.Status = AccountStatus.Idle; a.StatusDetail = "Last played " + a.LastLaunchedText; }
+            else { a.Status = AccountStatus.Idle; a.StatusDetail = "Ready"; }
         }
     }
 
@@ -314,7 +368,7 @@ public sealed partial class AppState : ObservableObject, IDisposable
         if (!Multi.IsActive && Tracker.Running.Count > 0)
             Log("Multi-Roblox is off — Roblox may close your other window", problem: true);
 
-        RobloxClientSettings.Apply(Settings.FpsCap, Settings.LowGraphics, m => Log(m, problem: true));
+        RobloxClientSettings.Apply(item.FpsOverride ?? Settings.FpsCap, Settings.LowGraphics, m => Log(m, problem: true));
 
         var known = InstanceTracker.CurrentRobloxPids();
         Process.Start(new ProcessStartInfo(RobloxApi.BuildLaunchUri(ticket, item.Target)) { UseShellExecute = true });

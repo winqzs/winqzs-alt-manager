@@ -302,9 +302,10 @@
                                 <DockPanel>
                                     <Border Style="{StaticResource SegGroup}" DockPanel.Dock="Right" VerticalAlignment="Center">
                                         <StackPanel Orientation="Horizontal">
-                                            <RadioButton Style="{StaticResource Seg}" GroupName="Cap" Content="1 fps" IsChecked="{Binding S.CaptureFps, Converter={StaticResource Equals}, ConverterParameter=1}" />
-                                            <RadioButton Style="{StaticResource Seg}" GroupName="Cap" Content="2 fps" IsChecked="{Binding S.CaptureFps, Converter={StaticResource Equals}, ConverterParameter=2}" />
                                             <RadioButton Style="{StaticResource Seg}" GroupName="Cap" Content="5 fps" IsChecked="{Binding S.CaptureFps, Converter={StaticResource Equals}, ConverterParameter=5}" />
+                                            <RadioButton Style="{StaticResource Seg}" GroupName="Cap" Content="10 fps" IsChecked="{Binding S.CaptureFps, Converter={StaticResource Equals}, ConverterParameter=10}" />
+                                            <RadioButton Style="{StaticResource Seg}" GroupName="Cap" Content="15 fps" IsChecked="{Binding S.CaptureFps, Converter={StaticResource Equals}, ConverterParameter=15}" />
+                                            <RadioButton Style="{StaticResource Seg}" GroupName="Cap" Content="30 fps" IsChecked="{Binding S.CaptureFps, Converter={StaticResource Equals}, ConverterParameter=30}" />
                                         </StackPanel>
                                     </Border>
                                     <StackPanel><TextBlock Style="{StaticResource RowTitle}" Text="Preview refresh rate" /><TextBlock Style="{StaticResource RowHelp}" Text="How often previews update. Capture pauses when Winqz is minimized or on another tab." /></StackPanel>

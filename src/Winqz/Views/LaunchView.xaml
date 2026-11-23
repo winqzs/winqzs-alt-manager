@@ -380,24 +380,82 @@
                         </Button>
 
                         <StackPanel Visibility="{Binding ShowMore, Converter={StaticResource BoolToVis}}" Margin="0,0,0,14">
-                            <Grid Margin="0,0,0,8">
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="Wait between accounts" Margin="0" VerticalAlignment="Center" />
-                                <TextBlock HorizontalAlignment="Right" Style="{StaticResource Num}" FontSize="18" FontWeight="SemiBold"
-                                           Text="{Binding App.Settings.LaunchDelaySeconds, StringFormat={}{0}s}" />
-                            </Grid>
-                            <Slider Minimum="5" Maximum="180" TickFrequency="5" IsSnapToTickEnabled="True" SmallChange="5" LargeChange="15"
-                                    Value="{Binding App.Settings.LaunchDelaySeconds}" Margin="0,0,0,14" />
-                            <Grid Margin="0,0,0,10">
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="FPS cap" Margin="0" VerticalAlignment="Center" />
-                                <Border Style="{StaticResource SegGroup}" HorizontalAlignment="Right">
-                                    <StackPanel Orientation="Horizontal">
-                                        <RadioButton Style="{StaticResource Seg}" GroupName="LFps" Content="15" IsChecked="{Binding App.Settings.FpsCap, Converter={StaticResource Equals}, ConverterParameter=15}" />
-                                        <RadioButton Style="{StaticResource Seg}" GroupName="LFps" Content="30" IsChecked="{Binding App.Settings.FpsCap, Converter={StaticResource Equals}, ConverterParameter=30}" />
-                                        <RadioButton Style="{StaticResource Seg}" GroupName="LFps" Content="60" IsChecked="{Binding App.Settings.FpsCap, Converter={StaticResource Equals}, ConverterParameter=60}" />
-                                        <RadioButton Style="{StaticResource Seg}" GroupName="LFps" Content="Default" IsChecked="{Binding App.Settings.FpsCap, Converter={StaticResource Equals}, ConverterParameter=0}" />
+                            <TextBlock Text="This launch" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Muted}" Margin="0,0,0,8" />
+                            <Border Background="#0F0F0F" BorderBrush="#1F1F1F" BorderThickness="1" CornerRadius="12" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <DockPanel Margin="14,12">
+                                        <CheckBox Style="{StaticResource Switch}" DockPanel.Dock="Right" IsChecked="{Binding OverrideFps}" />
+                                        <Border Style="{StaticResource SegGroup}" DockPanel.Dock="Right" Margin="0,0,10,0" VerticalAlignment="Center"
+                                                Visibility="{Binding OverrideFps, Converter={StaticResource BoolToVis}}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <RadioButton Style="{StaticResource Seg}" GroupName="OFps" Content="10" IsChecked="{Binding OverrideFpsValue, Converter={StaticResource Equals}, ConverterParameter=10}" />
+                                                <RadioButton Style="{StaticResource Seg}" GroupName="OFps" Content="15" IsChecked="{Binding OverrideFpsValue, Converter={StaticResource Equals}, ConverterParameter=15}" />
+                                                <RadioButton Style="{StaticResource Seg}" GroupName="OFps" Content="30" IsChecked="{Binding OverrideFpsValue, Converter={StaticResource Equals}, ConverterParameter=30}" />
+                                                <RadioButton Style="{StaticResource Seg}" GroupName="OFps" Content="60" IsChecked="{Binding OverrideFpsValue, Converter={StaticResource Equals}, ConverterParameter=60}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <StackPanel>
+                                            <TextBlock Text="FPS cap for this launch" FontWeight="SemiBold" />
+                                            <TextBlock Style="{StaticResource Sub}" Text="Replaces the normal cap just this once." />
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <Border Height="1" Background="#1C1C1C" />
+                                    <DockPanel Margin="14,12">
+                                        <CheckBox Style="{StaticResource Switch}" DockPanel.Dock="Right" IsChecked="{Binding SameServer}" />
+                                        <StackPanel>
+                                            <TextBlock Text="Same server" FontWeight="SemiBold" />
+                                            <TextBlock Style="{StaticResource Sub}" Text="The first account joins, then everyone else joins its server." />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="Every launch" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Muted}" Margin="0,0,0,8" />
+                            <Border Background="#0F0F0F" BorderBrush="#1F1F1F" BorderThickness="1" CornerRadius="12" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <StackPanel Margin="14,12">
+                                        <Grid Margin="0,0,0,8">
+                                            <StackPanel>
+                                                <TextBlock Text="Seconds between launches" FontWeight="SemiBold" />
+                                                <TextBlock Style="{StaticResource Sub}" Text="Starting slowly is easier on your PC and on Roblox." />
+                                            </StackPanel>
+                                            <TextBlock HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource Num}" FontSize="18" FontWeight="SemiBold"
+                                                       Text="{Binding App.Settings.LaunchDelaySeconds, StringFormat={}{0}s}" />
+                                        </Grid>
+                                        <Slider Minimum="5" Maximum="180" TickFrequency="5" IsSnapToTickEnabled="True" SmallChange="5" LargeChange="15"
+                                                Value="{Binding App.Settings.LaunchDelaySeconds}" />
                                     </StackPanel>
-                                </Border>
-                            </Grid>
+                                    <Border Height="1" Background="#1C1C1C" />
+                                    <DockPanel Margin="14,12">
+                                        <Border Style="{StaticResource SegGroup}" DockPanel.Dock="Right" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal">
+                                                <RadioButton Style="{StaticResource Seg}" GroupName="Lay" Content="Off" IsChecked="{Binding App.Settings.WindowLayout, Converter={StaticResource Equals}, ConverterParameter=Off}" />
+                                                <RadioButton Style="{StaticResource Seg}" GroupName="Lay" Content="Fit" IsChecked="{Binding App.Settings.WindowLayout, Converter={StaticResource Equals}, ConverterParameter=Fit}" />
+                                                <RadioButton Style="{StaticResource Seg}" GroupName="Lay" Content="Tiny" IsChecked="{Binding App.Settings.WindowLayout, Converter={StaticResource Equals}, ConverterParameter=Tiny}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <StackPanel>
+                                            <TextBlock Text="Window layout" FontWeight="SemiBold" />
+                                            <TextBlock Style="{StaticResource Sub}" Text="Fit tiles the windows across your screen; Tiny shrinks each one." />
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <Border Height="1" Background="#1C1C1C" />
+                                    <DockPanel Margin="14,12">
+                                        <Border Style="{StaticResource SegGroup}" DockPanel.Dock="Right" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal">
+                                                <RadioButton Style="{StaticResource Seg}" GroupName="LFps" Content="No cap" IsChecked="{Binding App.Settings.FpsCap, Converter={StaticResource Equals}, ConverterParameter=0}" />
+                                                <RadioButton Style="{StaticResource Seg}" GroupName="LFps" Content="15" IsChecked="{Binding App.Settings.FpsCap, Converter={StaticResource Equals}, ConverterParameter=15}" />
+                                                <RadioButton Style="{StaticResource Seg}" GroupName="LFps" Content="30" IsChecked="{Binding App.Settings.FpsCap, Converter={StaticResource Equals}, ConverterParameter=30}" />
+                                                <RadioButton Style="{StaticResource Seg}" GroupName="LFps" Content="60" IsChecked="{Binding App.Settings.FpsCap, Converter={StaticResource Equals}, ConverterParameter=60}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <StackPanel>
+                                            <TextBlock Text="FPS cap" FontWeight="SemiBold" />
+                                            <TextBlock Style="{StaticResource Sub}" Text="No cap uses Roblox's own default." />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
                             <TextBlock Style="{StaticResource FieldLabel}" Text="Launch order" Margin="0,6,0,6" Visibility="{Binding PickedCount, Converter={StaticResource NonZeroToVis}}" />
                             <ItemsControl ItemsSource="{Binding Timeline}">
                                 <ItemsControl.ItemTemplate>

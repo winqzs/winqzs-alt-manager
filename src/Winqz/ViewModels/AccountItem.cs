@@ -28,6 +28,44 @@ public sealed partial class AccountItem : ObservableObject
     [ObservableProperty] private string? _color;
     [ObservableProperty] private bool _isMain;
 
+    // Live presence from Roblox (refreshed every minute).
+    [ObservableProperty] private int _presenceType = -1;
+    [ObservableProperty] private string _presenceText = "Checking…";
+    [ObservableProperty] private long? _presencePlaceId;
+    [ObservableProperty] private string? _presenceJobId;
+    [ObservableProperty] private string _checkedText = "not checked yet";
+
+    public bool IsInGame => PresenceType == 2;
+    public bool HasJob => !string.IsNullOrEmpty(PresenceJobId);
+    public string JobShort => PresenceJobId is { Length: > 14 } j ? j[..8] + "…" + j[^4..] : PresenceJobId ?? "";
+    public string Handle => "@" + Model.Username;
+
+    partial void OnPresenceTypeChanged(int value) => OnPropertyChanged(nameof(IsInGame));
+    partial void OnPresenceJobIdChanged(string? value)
+    {
+        OnPropertyChanged(nameof(HasJob));
+        OnPropertyChanged(nameof(JobShort));
+    }
+
+    public void SetPresence(RobloxPresence? p)
+    {
+        if (p == null) { PresenceType = -1; PresenceText = Model.LoginValid ? "Unknown" : "Signed out"; return; }
+        PresenceType = p.Type;
+        PresencePlaceId = p.PlaceId;
+        PresenceJobId = p.JobId;
+        PresenceText = p.Type switch
+        {
+            2 => "In game" + (string.IsNullOrEmpty(p.Location) ? "" : " · " + p.Location),
+            1 => "Online",
+            3 => "In Studio",
+            _ => "Offline",
+        };
+        Model.LastChecked = DateTimeOffset.Now;
+        RefreshChecked();
+    }
+
+    public void RefreshChecked() => CheckedText = Model.LastChecked is { } t ? "checked " + Ago(t) : "not checked yet";
+
     /// <summary>Colour tags you can give an account (null = none).</summary>
     public static IReadOnlyList<string?> Palette { get; } = [null, "#3DDC84", "#7AA7FF", "#B69CFF", "#F472B6", "#F5A524", "#FF6B6B", "#EDEDED"];
 
@@ -39,6 +77,7 @@ public sealed partial class AccountItem : ObservableObject
         _color = model.Color;
         _isMain = model.IsMain;
         _status = model.LoginValid ? AccountStatus.Idle : AccountStatus.LoginNeeded;
+        RefreshChecked();
     }
 
     /// <summary>Ring drawn around the avatar; transparent when no colour is set.</summary>

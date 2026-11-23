@@ -49,15 +49,17 @@
                         <TextBlock>
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock" BasedOn="{StaticResource Sub}">
-                                    <Setter Property="Text" Value="Auto-rejoin off" />
+                                    <Setter Property="Text" Value="Auto-rejoin is off." />
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding App.Settings.AutoRejoin}" Value="True">
-                                            <Setter Property="Text" Value="Auto-rejoin on" />
+                                            <Setter Property="Text" Value="Auto-rejoin is on." />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
+                        <Button Style="{StaticResource LinkButton}" Content="Turn on" FontWeight="SemiBold" Foreground="{StaticResource Text}" Margin="10,0,0,0"
+                                Command="{Binding TurnOnRejoinCommand}" Visibility="{Binding App.Settings.AutoRejoin, Converter={StaticResource InvBoolToVis}}" />
                     </StackPanel>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -76,91 +78,11 @@
                 </StackPanel>
             </Grid>
 
-            <!-- Usage cards -->
-            <UniformGrid Columns="5" Margin="0,0,0,24">
-                <!-- CPU -->
-                <Border Style="{StaticResource Card}" Margin="0,0,12,0" Padding="16,14,16,10">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal">
-                            <Border Style="{StaticResource StatIcon}"><Path Style="{StaticResource Icon}" Data="{StaticResource IconCpu}" Width="13" Height="13" Stroke="{StaticResource Text}" StrokeThickness="1.8" /></Border>
-                            <TextBlock Style="{StaticResource StatLabel}" Text="CPU" />
-                        </StackPanel>
-                        <TextBlock Style="{StaticResource StatValue}">
-                            <Run Text="{Binding App.Monitor.CpuPercent, StringFormat={}{0:0}, Mode=OneWay}" /><Run Text="%" FontSize="16" Foreground="{StaticResource Muted}" />
-                        </TextBlock>
-                        <Viewbox Stretch="Fill" Height="38" Margin="0,6,0,0">
-                            <Canvas Width="100" Height="30">
-                                <Polygon Points="{Binding App.Monitor.CpuArea}" Fill="{StaticResource SparkFill}" />
-                                <Polyline Points="{Binding App.Monitor.CpuLine}" Stroke="{StaticResource Text}" StrokeThickness="1.2" StrokeLineJoin="Round" />
-                            </Canvas>
-                        </Viewbox>
-                    </StackPanel>
-                </Border>
-                <!-- Memory -->
-                <Border Style="{StaticResource Card}" Margin="0,0,12,0" Padding="16,14,16,10">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal">
-                            <Border Style="{StaticResource StatIcon}"><Path Style="{StaticResource Icon}" Data="{StaticResource IconMemory}" Width="13" Height="13" Stroke="{StaticResource Violet}" StrokeThickness="1.8" /></Border>
-                            <TextBlock Style="{StaticResource StatLabel}" Text="Memory" />
-                        </StackPanel>
-                        <TextBlock Style="{StaticResource StatValue}">
-                            <Run Text="{Binding App.Monitor.RamUsedGb, StringFormat={}{0:0.0}, Mode=OneWay}" /><Run Text="{Binding App.Monitor.RamTotalGb, StringFormat=' / {0:0} GB', Mode=OneWay}" FontSize="14" Foreground="{StaticResource Muted}" />
-                        </TextBlock>
-                        <Viewbox Stretch="Fill" Height="38" Margin="0,6,0,0">
-                            <Canvas Width="100" Height="30">
-                                <Polygon Points="{Binding App.Monitor.RamArea}" Fill="{StaticResource SparkFillViolet}" />
-                                <Polyline Points="{Binding App.Monitor.RamLine}" Stroke="{StaticResource Violet}" StrokeThickness="1.2" StrokeLineJoin="Round" />
-                            </Canvas>
-                        </Viewbox>
-                    </StackPanel>
-                </Border>
-                <!-- GPU -->
-                <Border Style="{StaticResource Card}" Margin="0,0,12,0" Padding="16,14,16,10">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal">
-                            <Border Style="{StaticResource StatIcon}"><Path Style="{StaticResource Icon}" Data="{StaticResource IconGpu}" Width="13" Height="13" Stroke="{StaticResource Blue}" StrokeThickness="1.8" /></Border>
-                            <TextBlock Style="{StaticResource StatLabel}" Text="GPU" />
-                        </StackPanel>
-                        <TextBlock Style="{StaticResource StatValue}">
-                            <Run Text="{Binding App.Monitor.GpuPercent, StringFormat={}{0:0}, Mode=OneWay}" /><Run Text="%" FontSize="16" Foreground="{StaticResource Muted}" />
-                        </TextBlock>
-                        <Viewbox Stretch="Fill" Height="38" Margin="0,6,0,0">
-                            <Canvas Width="100" Height="30">
-                                <Polygon Points="{Binding App.Monitor.GpuArea}" Fill="{StaticResource SparkFillBlue}" />
-                                <Polyline Points="{Binding App.Monitor.GpuLine}" Stroke="{StaticResource Blue}" StrokeThickness="1.2" StrokeLineJoin="Round" />
-                            </Canvas>
-                        </Viewbox>
-                    </StackPanel>
-                </Border>
-                <!-- Network -->
-                <Border Style="{StaticResource Card}" Margin="0,0,12,0" Padding="16,14,16,10">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal">
-                            <Border Style="{StaticResource StatIcon}"><Path Style="{StaticResource Icon}" Data="{StaticResource IconNet}" Width="13" Height="13" Stroke="{StaticResource Green}" StrokeThickness="1.8" /></Border>
-                            <TextBlock Style="{StaticResource StatLabel}" Text="Network" />
-                        </StackPanel>
-                        <TextBlock Style="{StaticResource StatValue}">
-                            <Run Text="{Binding App.Monitor.NetDownMBps, StringFormat={}{0:0.0}, Mode=OneWay}" /><Run Text=" MB/s" FontSize="14" Foreground="{StaticResource Muted}" />
-                        </TextBlock>
-                        <Viewbox Stretch="Fill" Height="38" Margin="0,6,0,0">
-                            <Canvas Width="100" Height="30">
-                                <Polygon Points="{Binding App.Monitor.NetArea}" Fill="{StaticResource SparkFillGreen}" />
-                                <Polyline Points="{Binding App.Monitor.NetLine}" Stroke="{StaticResource Green}" StrokeThickness="1.2" StrokeLineJoin="Round" />
-                            </Canvas>
-                        </Viewbox>
-                    </StackPanel>
-                </Border>
-                <!-- Windows -->
-                <Border Style="{StaticResource Card}" Padding="16,14,16,14">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal">
-                            <Border Style="{StaticResource StatIcon}"><Path Style="{StaticResource Icon}" Data="{StaticResource IconStack}" Width="13" Height="13" Stroke="{StaticResource Text}" StrokeThickness="1.8" /></Border>
-                            <TextBlock Style="{StaticResource StatLabel}" Text="Roblox windows" />
-                        </StackPanel>
-                        <TextBlock Style="{StaticResource StatValue}">
-                            <Run Text="{Binding App.Tracker.Running.Count, Mode=OneWay}" /><Run Text="{Binding App.Settings.MaxRunning, StringFormat=' / {0} max', Mode=OneWay}" FontSize="14" Foreground="{StaticResource Muted}" />
-                        </TextBlock>
-                        <Border CornerRadius="10" Padding="9,4" Margin="0,14,0,0" HorizontalAlignment="Left">
+            <!-- Usage strip -->
+            <Grid Margin="0,0,0,20">
+                <Border HorizontalAlignment="Right" Background="#111111" BorderBrush="#222222" BorderThickness="1" CornerRadius="22" Padding="8,6,6,6">
+                    <StackPanel Orientation="Horizontal">
+                        <Border CornerRadius="11" Padding="10,4" VerticalAlignment="Center">
                             <Border.Style>
                                 <Style TargetType="Border">
                                     <Setter Property="Background" Value="{StaticResource GreenBg}" />
@@ -171,22 +93,63 @@
                                     </Style.Triggers>
                                 </Style>
                             </Border.Style>
-                            <TextBlock Text="{Binding RoomText}" FontSize="12" FontWeight="SemiBold">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Foreground" Value="{StaticResource Green}" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding RoomIsTight}" Value="True">
-                                                <Setter Property="Foreground" Value="{StaticResource Amber}" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="6" Height="6" Margin="0,0,6,0" VerticalAlignment="Center">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Fill" Value="{StaticResource Green}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding RoomIsTight}" Value="True"><Setter Property="Fill" Value="{StaticResource Amber}" /></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                                <TextBlock Text="{Binding RoomText}" FontSize="12" FontWeight="SemiBold">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{StaticResource Green}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding RoomIsTight}" Value="True"><Setter Property="Foreground" Value="{StaticResource Amber}" /></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="CPU" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center" Margin="16,0,8,0" />
+                        <ProgressBar Style="{StaticResource Meter}" Width="32" Maximum="100" Value="{Binding App.Monitor.CpuPercent, Mode=OneWay}" VerticalAlignment="Center" />
+                        <TextBlock FontSize="13" FontWeight="SemiBold" MinWidth="40" TextAlignment="Right" VerticalAlignment="Center"
+                                   Text="{Binding App.Monitor.CpuPercent, StringFormat={}{0:0}%}" />
+
+                        <TextBlock Text="Memory" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center" Margin="16,0,8,0" />
+                        <ProgressBar Style="{StaticResource Meter}" Width="32" Maximum="100" Value="{Binding App.Monitor.RamPercent, Mode=OneWay}" VerticalAlignment="Center" />
+                        <TextBlock FontSize="13" FontWeight="SemiBold" MinWidth="40" TextAlignment="Right" VerticalAlignment="Center"
+                                   Text="{Binding App.Monitor.RamPercent, StringFormat={}{0:0}%}" />
+
+                        <StackPanel Orientation="Horizontal" Visibility="{Binding App.Monitor.GpuAvailable, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="GPU" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center" Margin="16,0,8,0" />
+                            <ProgressBar Style="{StaticResource Meter}" Width="32" Maximum="100" Value="{Binding App.Monitor.GpuPercent, Mode=OneWay}" VerticalAlignment="Center" />
+                            <TextBlock FontSize="13" FontWeight="SemiBold" MinWidth="40" TextAlignment="Right" VerticalAlignment="Center"
+                                       Text="{Binding App.Monitor.GpuPercent, StringFormat={}{0:0}%}" />
+                        </StackPanel>
+
+                        <TextBlock Text="Net" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center" Margin="16,0,8,0" />
+                        <TextBlock FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"
+                                   Text="{Binding App.Monitor.NetDownMBps, StringFormat='{}{0:0.0} MB/s'}" />
+
+                        <Border Width="1" Height="22" Background="#2A2A2A" Margin="16,0,12,0" />
+                        <Border Style="{StaticResource SegGroup}">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource Seg}" GroupName="HomeView" Content="Detailed"
+                                             IsChecked="{Binding View, Converter={StaticResource Equals}, ConverterParameter=Tiles}" />
+                                <RadioButton Style="{StaticResource Seg}" GroupName="HomeView" Content="Compact"
+                                             IsChecked="{Binding View, Converter={StaticResource Equals}, ConverterParameter=List}" />
+                            </StackPanel>
                         </Border>
                     </StackPanel>
                 </Border>
-            </UniformGrid>
+            </Grid>
 
             <!-- Quick play -->
             <StackPanel Margin="0,0,0,24" Visibility="{Binding QuickPlay.Count, Converter={StaticResource NonZeroToVis}}">
@@ -249,24 +212,6 @@
                 </ItemsControl>
             </StackPanel>
 
-            <!-- Live windows header -->
-            <Grid Margin="0,0,0,14">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Style="{StaticResource H2}" FontSize="19" Text="Live windows" />
-                    <Border Background="#1C1C1E" CornerRadius="9" Padding="8,1" Margin="10,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding App.Tracker.Running.Count}" FontFamily="{StaticResource Mono}" FontSize="12" Foreground="{StaticResource TextSoft}" />
-                    </Border>
-                </StackPanel>
-                <Border Style="{StaticResource SegGroup}" HorizontalAlignment="Right">
-                    <StackPanel Orientation="Horizontal">
-                        <RadioButton Style="{StaticResource Seg}" GroupName="HomeView" Content="Tiles"
-                                     IsChecked="{Binding View, Converter={StaticResource Equals}, ConverterParameter=Tiles}" />
-                        <RadioButton Style="{StaticResource Seg}" GroupName="HomeView" Content="List"
-                                     IsChecked="{Binding View, Converter={StaticResource Equals}, ConverterParameter=List}" />
-                    </StackPanel>
-                </Border>
-            </Grid>
-
             <!-- Empty state -->
             <Border Style="{StaticResource Card}" Padding="44" Margin="0,0,0,24"
                     Visibility="{Binding App.Tracker.Running.Count, Converter={StaticResource ZeroToVis}}">
@@ -294,86 +239,133 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type svc:RobloxInstance}">
-                            <Border x:Name="tile" Width="320" Margin="0,0,14,14" Background="{StaticResource CardBg}" BorderBrush="{StaticResource CardEdge}"
-                                    BorderThickness="1" CornerRadius="18" Padding="6,6,6,10">
+                            <Border x:Name="tile" Width="300" Margin="0,0,14,14" Background="#111111" BorderBrush="#222222"
+                                    BorderThickness="1" CornerRadius="16" Padding="6,6,6,10" RenderTransformOrigin="0.5,0.5">
                                 <Border.RenderTransform><TranslateTransform x:Name="lift" /></Border.RenderTransform>
-                                <Border.Triggers>
-                                    <EventTrigger RoutedEvent="MouseEnter">
-                                        <BeginStoryboard>
-                                            <Storyboard>
-                                                <DoubleAnimation Storyboard.TargetName="lift" Storyboard.TargetProperty="Y" To="-4" Duration="0:0:0.16" />
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </EventTrigger>
-                                    <EventTrigger RoutedEvent="MouseLeave">
-                                        <BeginStoryboard>
-                                            <Storyboard>
-                                                <DoubleAnimation Storyboard.TargetName="lift" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.2" />
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </EventTrigger>
-                                </Border.Triggers>
                                 <StackPanel>
-                                    <Grid Height="176">
-                                        <Border CornerRadius="13" Background="#19191A" />
-                                        <Border CornerRadius="13">
-                                            <Border.Background>
-                                                <ImageBrush ImageSource="{Binding Preview}" Stretch="UniformToFill" />
-                                            </Border.Background>
-                                        </Border>
-                                        <Border CornerRadius="13" Background="{StaticResource TileShade}" />
-                                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                    Visibility="{Binding Preview, Converter={StaticResource NullToVis}, ConverterParameter=invert}">
-                                            <Path Style="{StaticResource Icon}" Data="{StaticResource IconLive}" Width="22" Height="22" Stroke="#555" StrokeThickness="1.6" />
-                                            <TextBlock Text="Waiting for the window…" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,8,0,0" />
-                                        </StackPanel>
-                                        <Border Style="{StaticResource Chip}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="9">
-                                            <StackPanel Orientation="Horizontal">
-                                                <Ellipse Width="6" Height="6" Fill="{StaticResource Green}" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                                <TextBlock Text="LIVE" FontSize="10" FontWeight="Bold" Margin="0,0,6,0" />
-                                                <TextBlock Text="{Binding Uptime}" FontSize="11" Foreground="{StaticResource TextSoft}" />
+                                    <!-- Picture, letterboxed like the real window -->
+                                    <Button Cursor="Hand" ToolTip="Click to open this Roblox window"
+                                            Command="{Binding DataContext.ShowWindowCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="pic" Height="160" CornerRadius="11" Background="#0B0B0B" BorderBrush="Transparent" BorderThickness="1">
+                                                    <ContentPresenter />
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="pic" Property="BorderBrush" Value="#3A3A3A" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                        <Grid>
+                                            <Image Source="{Binding Preview}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                        Visibility="{Binding Preview, Converter={StaticResource NullToVis}, ConverterParameter=invert}">
+                                                <Path Style="{StaticResource Icon}" Data="{StaticResource IconLive}" Width="20" Height="20" Stroke="#444" StrokeThickness="1.6" />
+                                                <TextBlock Text="Waiting for the window…" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,8,0,0" />
                                             </StackPanel>
-                                        </Border>
-                                        <Border Style="{StaticResource Chip}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="9">
-                                            <TextBlock FontFamily="{StaticResource Mono}" FontSize="11">
-                                                <Run Text="{Binding CpuText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding RamText, Mode=OneWay}" />
+                                        </Grid>
+                                    </Button>
+
+                                    <!-- Who and where -->
+                                    <Grid Margin="6,12,6,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid Width="32" Height="32" Margin="0,0,10,0">
+                                            <Ellipse Stroke="{Binding Account.RingBrush}" StrokeThickness="2" Margin="-3" />
+                                            <Ellipse Fill="#1E1E1E" />
+                                            <Ellipse><Ellipse.Fill><ImageBrush ImageSource="{Binding AvatarUrl, TargetNullValue={x:Null}}" Stretch="UniformToFill" /></Ellipse.Fill></Ellipse>
+                                        </Grid>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="15" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock FontSize="13" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis">
+                                                <Run Text="{Binding PlaceName, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Uptime, Mode=OneWay}" />
                                             </TextBlock>
-                                        </Border>
-                                        <!-- Account on the image -->
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Margin="12,0,12,11">
-                                            <Grid Width="30" Height="30" Margin="0,0,10,0">
-                                                <Ellipse Fill="#2A2A2C" Stroke="#FFFFFF" StrokeThickness="1.5" />
-                                                <Ellipse Margin="1.5">
-                                                    <Ellipse.Fill><ImageBrush ImageSource="{Binding Account.AvatarUrl, TargetNullValue={x:Null}}" Stretch="UniformToFill" /></Ellipse.Fill>
-                                                </Ellipse>
-                                            </Grid>
-                                            <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis" MaxWidth="230" />
-                                                <TextBlock Text="{Binding PlaceName}" FontSize="12" Foreground="#CFCFCF" TextTrimming="CharacterEllipsis" MaxWidth="230" />
-                                            </StackPanel>
                                         </StackPanel>
                                     </Grid>
-                                    <StackPanel Orientation="Horizontal" Margin="4,10,4,0">
-                                        <Button Style="{StaticResource PillButton}" Margin="0,0,6,0"
-                                                Command="{Binding DataContext.WatchCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+
+                                    <!-- Applied tweaks -->
+                                    <WrapPanel Margin="4,10,4,0">
+                                        <Border Background="#1C1C1C" CornerRadius="8" Padding="8,2" Margin="0,0,6,0"
+                                                Visibility="{Binding DataContext.App.Settings.FpsCap, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource NonZeroToVis}}">
+                                            <TextBlock FontSize="12" Foreground="{StaticResource TextSoft}"
+                                                       Text="{Binding DataContext.App.Settings.FpsCap, RelativeSource={RelativeSource AncestorType=UserControl}, StringFormat='Max {0} FPS'}" />
+                                        </Border>
+                                        <Border Background="#1C1C1C" CornerRadius="8" Padding="8,2" Margin="0,0,6,0"
+                                                Visibility="{Binding DataContext.App.Settings.LowGraphics, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="Lowest graphics" FontSize="12" Foreground="{StaticResource TextSoft}" />
+                                        </Border>
+                                        <Border Background="#2B2210" CornerRadius="8" Padding="8,2"
+                                                Visibility="{Binding RejoinAttempts, Converter={StaticResource NonZeroToVis}}">
+                                            <TextBlock FontSize="12" Foreground="{StaticResource Amber}" Text="{Binding RejoinAttempts, StringFormat='Rejoin {0}'}" />
+                                        </Border>
+                                    </WrapPanel>
+
+                                    <!-- Usage -->
+                                    <Grid Margin="6,10,6,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="14" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="CPU" FontSize="12" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <ProgressBar Grid.Column="1" Style="{StaticResource Meter}" Height="3" Maximum="100" Value="{Binding CpuPercent, Mode=OneWay}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="{Binding CpuText}" FontSize="12" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="4" Text="Memory" FontSize="12" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <ProgressBar Grid.Column="5" Style="{StaticResource Meter}" Height="3" Maximum="100" Value="{Binding RamPercent, Mode=OneWay}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="6" Text="{Binding RamText}" FontSize="12" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    </Grid>
+
+                                    <!-- Actions -->
+                                    <Grid Margin="4,12,4,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="6" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Button Style="{StaticResource PillButton}" Height="36"
+                                                Command="{Binding DataContext.ShowWindowCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                                             <StackPanel Orientation="Horizontal">
-                                                <Path Style="{StaticResource Icon}" Data="{StaticResource IconExpand}" Width="11" Height="11" Margin="0,0,7,0" />
-                                                <TextBlock Text="Watch" />
+                                                <Path Style="{StaticResource Icon}" Data="{StaticResource IconEye}" Width="14" Height="14" Margin="0,0,8,0" StrokeThickness="1.8" />
+                                                <TextBlock Text="Show" />
                                             </StackPanel>
                                         </Button>
-                                        <Button Style="{StaticResource PillButton}" Foreground="{StaticResource Red}"
-                                                Command="{Binding DataContext.CloseInstanceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                        <Button Grid.Column="2" Style="{StaticResource PillButton}" Height="36"
+                                                Command="{Binding DataContext.HideWindowCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                                             <StackPanel Orientation="Horizontal">
-                                                <Path Style="{StaticResource Icon}" Data="{StaticResource IconClose}" Width="10" Height="10" Margin="0,0,7,0" />
-                                                <TextBlock Text="Close" />
+                                                <Path Style="{StaticResource Icon}" Data="{StaticResource IconShrink}" Width="13" Height="13" Margin="0,0,8,0" StrokeThickness="1.8" />
+                                                <TextBlock Text="Hide" />
                                             </StackPanel>
                                         </Button>
-                                    </StackPanel>
+                                        <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="6,0,0,0">
+                                            <Button Style="{StaticResource IconButton}" Height="36" Width="36" BorderThickness="0" ToolTip="More: memory, priority, links, close"
+                                                    Tag="{Binding DataContext.App.Windows, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    ContextMenu="{StaticResource WindowMenu}" Click="MoreButton_Click">
+                                                <Path Style="{StaticResource Icon}" Data="{StaticResource IconDots}" Width="16" Height="4" StrokeThickness="3" />
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
                                 </StackPanel>
                             </Border>
                             <DataTemplate.Triggers>
                                 <Trigger SourceName="tile" Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="tile" Property="BorderBrush" Value="#3A3A3E" />
+                                    <Setter TargetName="tile" Property="BorderBrush" Value="#3A3A3A" />
+                                    <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="lift" Storyboard.TargetProperty="Y" To="-3" Duration="0:0:0.2">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                                    <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="lift" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.25" />
+                                    </Storyboard></BeginStoryboard></Trigger.ExitActions>
                                 </Trigger>
                             </DataTemplate.Triggers>
                         </DataTemplate>
@@ -406,8 +398,8 @@
                                             <Run Text="{Binding Uptime, Mode=OneWay}" /><Run Text=" · CPU " /><Run Text="{Binding CpuText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding RamText, Mode=OneWay}" />
                                         </TextBlock>
                                         <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Button Style="{StaticResource PillButton}" Content="Watch" Margin="0,0,6,0"
-                                                    Command="{Binding DataContext.WatchCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            <Button Style="{StaticResource PillButton}" Content="Show" Margin="0,0,6,0"
+                                                    Command="{Binding DataContext.ShowWindowCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                             <Button Style="{StaticResource PillButton}" Content="Close"
                                                     Command="{Binding DataContext.CloseInstanceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                         </StackPanel>
@@ -522,7 +514,7 @@
                                             <Grid Width="26" Height="26" Margin="0,0,10,0">
                                                 <Ellipse Fill="#2A2A2C" />
                                                 <Ellipse>
-                                                    <Ellipse.Fill><ImageBrush ImageSource="{Binding Account.AvatarUrl, TargetNullValue={x:Null}}" Stretch="UniformToFill" /></Ellipse.Fill>
+                                                    <Ellipse.Fill><ImageBrush ImageSource="{Binding AvatarUrl, TargetNullValue={x:Null}}" Stretch="UniformToFill" /></Ellipse.Fill>
                                                 </Ellipse>
                                             </Grid>
                                             <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />

@@ -9,6 +9,9 @@ namespace Winqz.Services;
 
 public sealed record RobloxUser(long Id, string Name, string DisplayName);
 
+/// <summary>Type: 0 offline, 1 online (website/app), 2 in game, 3 in Studio.</summary>
+public sealed record RobloxPresence(int Type, string? Location, long? PlaceId, string? JobId);
+
 /// <summary>Thin client for the public Roblox web APIs the app needs.</summary>
 public sealed partial class RobloxApi
 {
@@ -118,6 +121,45 @@ public sealed partial class RobloxApi
         return name;
     }
 
+    /// <summary>Where this user is right now, as seen by the user themself (so the server ID is visible).</summary>
+    public async Task<RobloxPresence?> GetOwnPresenceAsync(string cookie, long userId, CancellationToken ct = default)
+    {
+        using var req = Request(HttpMethod.Post, "https://presence.roblox.com/v1/presence/users", cookie);
+        req.Content = new StringContent($"{{\"userIds\":[{userId}]}}", System.Text.Encoding.UTF8, "application/json");
+        using var res = await Http.SendAsync(req, ct);
+        if (res.StatusCode == HttpStatusCode.Unauthorized) return null;
+        if (!res.IsSuccessStatusCode) return null;
+        using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync(ct));
+        var list = doc.RootElement.GetProperty("userPresences");
+        if (list.GetArrayLength() == 0) return null;
+        var p = list[0];
+        static long? L(JsonElement e, string n) => e.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt64() : null;
+        static string? S(JsonElement e, string n) => e.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+        return new RobloxPresence((int)(L(p, "userPresenceType") ?? 0), S(p, "lastLocation"), L(p, "placeId"), S(p, "gameId"));
+    }
+
+    private readonly ConcurrentDictionary<long, RobloxUser?> _users = new();
+
+    /// <summary>Public profile for any user ID (cached).</summary>
+    public async Task<RobloxUser?> GetUserAsync(long userId, CancellationToken ct = default)
+    {
+        if (_users.TryGetValue(userId, out var cached)) return cached;
+        RobloxUser? user = null;
+        try
+        {
+            using var res = await Http.SendAsync(Request(HttpMethod.Get, $"https://users.roblox.com/v1/users/{userId}"), ct);
+            if (res.IsSuccessStatusCode)
+            {
+                using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync(ct));
+                var r = doc.RootElement;
+                user = new RobloxUser(userId, r.GetProperty("name").GetString() ?? "", r.GetProperty("displayName").GetString() ?? "");
+            }
+        }
+        catch { }
+        _users[userId] = user;
+        return user;
+    }
+
     private readonly ConcurrentDictionary<long, string?> _placeIcons = new();
 
     /// <summary>Square game icon URL for a place (cached), or null.</summary>
@@ -162,9 +204,15 @@ public sealed partial class RobloxApi
     {
         var tracker = Random.Shared.NextInt64(100_000_000_000, 999_999_999_999);
         var join = Guid.NewGuid();
-        var launcher = target.LinkCode == null
-            ? $"https://www.roblox.com/Game/PlaceLauncher.ashx?request=RequestGame&browserTrackerId={tracker}&placeId={target.PlaceId}&isPlayTogetherGame=false&joinAttemptId={join}&joinAttemptOrigin=PlayButton"
-            : $"https://www.roblox.com/Game/PlaceLauncher.ashx?request=RequestPrivateGame&browserTrackerId={tracker}&placeId={target.PlaceId}&linkCode={target.LinkCode}&joinAttemptId={join}&joinAttemptOrigin=PlayButton";
+        var launcher = target switch
+        {
+            { LinkCode: { } code } =>
+                $"https://www.roblox.com/Game/PlaceLauncher.ashx?request=RequestPrivateGame&browserTrackerId={tracker}&placeId={target.PlaceId}&linkCode={code}&joinAttemptId={join}&joinAttemptOrigin=PlayButton",
+            { JobId: { } job } =>
+                $"https://www.roblox.com/Game/PlaceLauncher.ashx?request=RequestGameJob&browserTrackerId={tracker}&placeId={target.PlaceId}&gameId={job}&isPlayTogetherGame=false&joinAttemptId={join}&joinAttemptOrigin=PlayButton",
+            _ =>
+                $"https://www.roblox.com/Game/PlaceLauncher.ashx?request=RequestGame&browserTrackerId={tracker}&placeId={target.PlaceId}&isPlayTogetherGame=false&joinAttemptId={join}&joinAttemptOrigin=PlayButton",
+        };
         var time = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         return $"roblox-player:1+launchmode:play+gameinfo:{ticket}+launchtime:{time}+placelauncherurl:{Uri.EscapeDataString(launcher)}" +
                $"+browsertrackerid:{tracker}+robloxLocale:en_us+gameLocale:en_us+channel:+LaunchExp:InApp";

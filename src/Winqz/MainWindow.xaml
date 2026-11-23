@@ -18,9 +18,11 @@
     <Window.Resources>
         <DataTemplate DataType="{x:Type vm:HomeViewModel}"><views:HomeView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:LaunchViewModel}"><views:LaunchView /></DataTemplate>
-        <DataTemplate DataType="{x:Type vm:LiveViewModel}"><views:LiveView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:BrowseViewModel}"><views:BrowseView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DebugViewModel}"><views:DebugView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:AccountsViewModel}"><views:AccountsView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:MonitorViewModel}"><views:MonitorView /></DataTemplate>
     </Window.Resources>
 
     <Border x:Name="Root" Background="{StaticResource AppBg}" BorderBrush="#1C1C1E" BorderThickness="1">
@@ -44,7 +46,7 @@
                     </Image>
                     <TextBlock Text="winqz" FontWeight="Bold" FontSize="16" Margin="10,0,8,0" VerticalAlignment="Center" />
                     <Border BorderBrush="{StaticResource Line2}" BorderThickness="1" CornerRadius="9" Padding="7,1" VerticalAlignment="Center">
-                        <TextBlock Text="v0.2" FontFamily="{StaticResource Mono}" FontSize="11" Foreground="{StaticResource Muted}" />
+                        <TextBlock Text="v0.4" FontFamily="{StaticResource Mono}" FontSize="11" Foreground="{StaticResource Muted}" />
                     </Border>
                     <Border CornerRadius="9" Padding="8,2" Margin="8,0,0,0" VerticalAlignment="Center" Background="#13241A"
                             ToolTip="Saved accounts are encrypted (AES-256 + Windows DPAPI)">
@@ -66,48 +68,59 @@
                     </Border>
                 </StackPanel>
 
-                <Border Grid.Column="1" BorderBrush="#26262A" BorderThickness="1" CornerRadius="24" Padding="5"
-                        VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                            <GradientStop Color="#1A1A1C" Offset="0" />
-                            <GradientStop Color="#121213" Offset="1" />
-                        </LinearGradientBrush>
-                    </Border.Background>
-                    <Border.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="2" Opacity="0.45" Color="Black" /></Border.Effect>
-                    <StackPanel Orientation="Horizontal">
-                        <RadioButton Style="{StaticResource NavTab}" Tag="{StaticResource IconHome}" Content="Home" ToolTip="Home (Ctrl+1)"
-                                     IsChecked="{Binding Page, Converter={StaticResource Equals}, ConverterParameter=Home}" />
-                        <RadioButton Style="{StaticResource NavTab}" Tag="{StaticResource IconPlay}" Content="Play" ToolTip="Who's playing (Ctrl+2)"
-                                     IsChecked="{Binding Page, Converter={StaticResource Equals}, ConverterParameter=Launch}" />
-                        <RadioButton Style="{StaticResource NavTab}" Tag="{StaticResource IconLive}" Content="Live" ToolTip="Live view (Ctrl+3)"
-                                     IsChecked="{Binding Page, Converter={StaticResource Equals}, ConverterParameter=Live}" />
-                        <RadioButton Style="{StaticResource NavTab}" Tag="{StaticResource IconUser}" ToolTip="Accounts (Ctrl+4)"
-                                     IsChecked="{Binding Page, Converter={StaticResource Equals}, ConverterParameter=Accounts}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="Accounts" />
-                                <TextBlock Text="{Binding App.Accounts.Count}" FontFamily="{StaticResource Mono}" FontSize="12" Opacity="0.6" Margin="7,1,0,0" />
-                            </StackPanel>
-                        </RadioButton>
-                        <RadioButton Style="{StaticResource NavTab}" Tag="{StaticResource IconSliders}" Content="Settings" ToolTip="Settings (Ctrl+5)"
-                                     IsChecked="{Binding Page, Converter={StaticResource Equals}, ConverterParameter=Settings}" />
-                    </StackPanel>
-                </Border>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Border Background="#111111" BorderBrush="#222222" BorderThickness="1" CornerRadius="24" Padding="4">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource NavTab}" Tag="{StaticResource IconHome}" Content="Home" ToolTip="Home (Ctrl+1)"
+                                         IsChecked="{Binding Page, Converter={StaticResource Equals}, ConverterParameter=Home}" />
+                            <RadioButton Style="{StaticResource NavTab}" Tag="{StaticResource IconPlay}" Content="Play" ToolTip="Play (Ctrl+2)"
+                                         IsChecked="{Binding Page, Converter={StaticResource Equals}, ConverterParameter=Launch}" />
+                            <RadioButton Style="{StaticResource NavTab}" Tag="{StaticResource IconGlobe}" Content="Browse" ToolTip="Browse roblox.com (Ctrl+3)"
+                                         IsChecked="{Binding Page, Converter={StaticResource Equals}, ConverterParameter=Browse}" />
+                            <RadioButton Style="{StaticResource NavTab}" Tag="{StaticResource IconUser}" ToolTip="Accounts (Ctrl+4)"
+                                         IsChecked="{Binding Page, Converter={StaticResource Equals}, ConverterParameter=Accounts}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Accounts" />
+                                    <TextBlock Text="{Binding App.Accounts.Count}" FontSize="12" Opacity="0.6" Margin="6,1,0,0" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource NavTab}" Tag="{StaticResource IconPulse}" Content="Monitor" ToolTip="Monitor (Ctrl+5)"
+                                         IsChecked="{Binding Page, Converter={StaticResource Equals}, ConverterParameter=Monitor}" />
+                            <RadioButton Style="{StaticResource NavTab}" Tag="{StaticResource IconBug}" Content="Debug" ToolTip="Debug: logs, errors, crashes (Ctrl+6)"
+                                         IsChecked="{Binding Page, Converter={StaticResource Equals}, ConverterParameter=Debug}" />
+                            <RadioButton Style="{StaticResource NavTab}" Tag="{StaticResource IconSliders}" Content="Settings" ToolTip="Settings (Ctrl+7)"
+                                         IsChecked="{Binding Page, Converter={StaticResource Equals}, ConverterParameter=Settings}" />
+                        </StackPanel>
+                    </Border>
 
-                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <Border Background="#141414" BorderBrush="#232323" BorderThickness="1" CornerRadius="18" Height="36" Padding="14,0" Margin="0,0,10,0">
+                    <!-- Launch queue progress -->
+                    <Border Background="#111111" BorderBrush="#222222" BorderThickness="1" CornerRadius="20" Height="40" Padding="12,0,16,0" Margin="8,0,0,0"
+                            Visibility="{Binding App.Queue.IsActive, Converter={StaticResource BoolToVis}}">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Grid Width="10" Height="10" Margin="0,0,8,0">
+                            <Ellipse x:Name="QueueSpin" Width="16" Height="16" StrokeThickness="2" StrokeDashArray="4 6" Stroke="{StaticResource Text}" Margin="0,0,10,0" RenderTransformOrigin="0.5,0.5">
+                                <Ellipse.RenderTransform><RotateTransform x:Name="QueueSpinRotate" /></Ellipse.RenderTransform>
+                            </Ellipse>
+                            <TextBlock Text="{Binding App.Queue.BatchText}" FontFamily="{StaticResource Mono}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBlock Text="{Binding App.Queue.PillText}" Foreground="{StaticResource TextSoft}" FontSize="13" VerticalAlignment="Center" MaxWidth="220" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Running count -->
+                    <Border Background="#111111" BorderBrush="#222222" BorderThickness="1" CornerRadius="20" Height="40" MinWidth="40" Padding="12,0" Margin="8,0,0,0"
+                            ToolTip="Roblox windows running">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Grid Width="9" Height="9" Margin="0,0,8,0">
                                 <Ellipse x:Name="LivePulse" Fill="{StaticResource Green}" Opacity="0.35" RenderTransformOrigin="0.5,0.5">
                                     <Ellipse.RenderTransform><ScaleTransform x:Name="LivePulseScale" /></Ellipse.RenderTransform>
                                 </Ellipse>
                                 <Ellipse Width="7" Height="7" Fill="{StaticResource Green}" />
                             </Grid>
-                            <TextBlock FontWeight="SemiBold">
-                                <Run Text="{Binding App.Tracker.Running.Count, Mode=OneWay}" /><Run Text=" running" />
-                            </TextBlock>
+                            <TextBlock Text="{Binding App.Tracker.Running.Count}" FontWeight="SemiBold" VerticalAlignment="Center" />
                         </StackPanel>
                     </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <Button Style="{StaticResource ChromeButton}" Click="Minimize_Click" ToolTip="Minimize" WindowChrome.IsHitTestVisibleInChrome="True">
                         <Path Style="{StaticResource Icon}" Data="{StaticResource IconMin}" Width="12" Height="12" />
                     </Button>

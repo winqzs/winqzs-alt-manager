@@ -15,13 +15,11 @@ public static partial class RobloxClientSettings
 
     public static void Apply(int fpsCap, bool lowGraphics, Action<string>? log = null)
     {
-        if (fpsCap > 0)
+        // 0 = no cap: remove any cap Winqz wrote earlier so Roblox uses its own default.
+        foreach (var dir in ClientSettingsFolders())
         {
-            foreach (var dir in ClientSettingsFolders())
-            {
-                try { WriteFpsCap(Path.Combine(dir, "ClientAppSettings.json"), fpsCap); }
-                catch (Exception ex) { log?.Invoke($"Could not set FPS cap in {dir}: {ex.Message}"); }
-            }
+            try { WriteFpsCap(Path.Combine(dir, "ClientAppSettings.json"), fpsCap); }
+            catch (Exception ex) { log?.Invoke($"Could not update FPS cap in {dir}: {ex.Message}"); }
         }
 
         if (lowGraphics)
@@ -48,10 +46,12 @@ public static partial class RobloxClientSettings
 
     private static void WriteFpsCap(string file, int fps)
     {
+        if (fps <= 0 && !File.Exists(file)) return;
         JsonObject json;
         try { json = File.Exists(file) ? JsonNode.Parse(File.ReadAllText(file)) as JsonObject ?? new() : new(); }
         catch { json = new(); }
-        json["DFIntTaskSchedulerTargetFps"] = fps;
+        if (fps > 0) json["DFIntTaskSchedulerTargetFps"] = fps;
+        else if (!json.Remove("DFIntTaskSchedulerTargetFps")) return;
         File.WriteAllText(file, json.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
     }
 

@@ -21,7 +21,20 @@ public sealed class Storage
 
     public AppSettings LoadSettings()
     {
-        try { return File.Exists(SettingsPath) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(SettingsPath), Json) ?? new() : new(); }
+        try
+        {
+            if (!File.Exists(SettingsPath)) return new();
+            var text = File.ReadAllText(SettingsPath);
+            var s = JsonSerializer.Deserialize<AppSettings>(text, Json) ?? new();
+            if (!text.Contains("\"SettingsVersion\""))
+            {
+                // v2: no FPS cap by default, smoother previews.
+                s.FpsCap = 0;
+                s.CaptureFps = Math.Max(s.CaptureFps, 10);
+                s.SettingsVersion = 2;
+            }
+            return s;
+        }
         catch { return new(); }
     }
 

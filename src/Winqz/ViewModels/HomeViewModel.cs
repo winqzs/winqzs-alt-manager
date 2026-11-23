@@ -53,8 +53,9 @@ public sealed partial class HomeViewModel : ObservableObject
             (0, 0) => "Nothing running",
             (0, 1) => "1 Roblox window open",
             (0, _) => $"{other} Roblox windows open",
-            (1, _) => "1 account playing",
-            _ => $"{managed} accounts playing",
+            (1, 0) => "1 account playing",
+            (_, 0) => $"{managed} accounts playing",
+            _ => $"{managed + other} windows playing",
         };
         var room = App.Settings.MaxRunning - managed;
         RoomIsTight = room <= 0;
@@ -132,7 +133,9 @@ public sealed partial class HomeViewModel : ObservableObject
     }
 
     [RelayCommand] private void CloseInstance(RobloxInstance inst) => App.Tracker.Close(inst);
-    [RelayCommand] private void Watch(RobloxInstance inst) => (System.Windows.Application.Current.MainWindow?.DataContext as MainViewModel)?.OpenInLive(inst);
+    [RelayCommand] private void ShowWindow(RobloxInstance inst) => WindowCapture.BringToFront(inst.Hwnd);
+    [RelayCommand] private void HideWindow(RobloxInstance inst) => WindowCapture.HideOffscreen(inst.Hwnd);
+    [RelayCommand] private void TurnOnRejoin() => App.Settings.AutoRejoin = true;
     [RelayCommand] private void Relaunch(ClosedSession s) => App.Relaunch(s);
     [RelayCommand] private void RelaunchAll()
     {

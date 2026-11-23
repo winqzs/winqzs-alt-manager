@@ -1,4 +1,4 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Winqz.Models;
@@ -9,8 +9,8 @@ namespace Winqz.Services;
 /// The encrypted accounts file (accounts.vault).
 ///
 /// Layers, outside in:
-///  1. Windows DPAPI (current user) â€” the file can't be opened on another PC or by another Windows user.
-///  2. AES-256-GCM â€” the whole account list (usernames, notes, cookies) is encrypted and tamper-checked.
+///  1. Windows DPAPI (current user) — the file can't be opened on another PC or by another Windows user.
+///  2. AES-256-GCM — the whole account list (usernames, notes, cookies) is encrypted and tamper-checked.
 ///     The key is either a random device key (itself DPAPI-protected in vault.key) or, when a password
 ///     lock is set, derived from the password with PBKDF2-SHA256 (600,000 rounds).
 ///  3. Each cookie inside is additionally DPAPI-protected on its own.

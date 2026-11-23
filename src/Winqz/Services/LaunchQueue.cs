@@ -5,11 +5,19 @@ using Winqz.ViewModels;
 
 namespace Winqz.Services;
 
+/// <summary>Accounts launched together into one server: the leader joins first, the rest follow into its server.</summary>
+public sealed class SameServerGroup
+{
+    public required AccountItem Leader { get; init; }
+}
+
 public sealed class QueuedLaunch
 {
     public required AccountItem Account { get; init; }
-    public required PlaceTarget Target { get; init; }
+    public required PlaceTarget Target { get; set; }
     public int RejoinAttempts { get; init; }
+    public int? FpsOverride { get; init; }
+    public SameServerGroup? Group { get; init; }
     public string Name => Account.Username;
     public string Label => Target.Label;
 }
@@ -34,13 +42,31 @@ public sealed partial class LaunchQueue : ObservableObject
     [ObservableProperty] private string _countdownText = "";
     [ObservableProperty] private double _countdownProgress;
 
+    // Progress of the current batch (resets when the queue empties), shown as "1/3" in the top bar.
+    [ObservableProperty] private int _batchDone;
+    [ObservableProperty] private int _batchTotal;
+    [ObservableProperty] private bool _isActive;
+    public string BatchText => $"{BatchDone}/{BatchTotal}";
+    public string PillText => Next is { } n ? $"{n.Name} · {(CountdownText.Length > 0 ? "in " + CountdownText : StatusShort)}" : "";
+    private string StatusShort => IsPaused ? "paused" : StatusText.StartsWith("Opening") ? "opening" : StatusText.StartsWith("Waiting") ? "waiting" : "queued";
+
+    partial void OnBatchDoneChanged(int value) => OnPropertyChanged(nameof(BatchText));
+    partial void OnBatchTotalChanged(int value) => OnPropertyChanged(nameof(BatchText));
+    partial void OnNextChanged(QueuedLaunch? value) => OnPropertyChanged(nameof(PillText));
+    partial void OnCountdownTextChanged(string value) => OnPropertyChanged(nameof(PillText));
+    partial void OnStatusTextChanged(string value) => OnPropertyChanged(nameof(PillText));
+    partial void OnIsPausedChanged(bool value) => OnPropertyChanged(nameof(PillText));
+
     public LaunchQueue(AppState app) => _app = app;
 
-    public void Enqueue(AccountItem account, PlaceTarget target, int rejoinAttempts = 0, bool front = false)
+    public void Enqueue(AccountItem account, PlaceTarget target, int rejoinAttempts = 0, bool front = false,
+        int? fpsOverride = null, SameServerGroup? group = null)
     {
         if (Items.Any(i => i.Account == account)) return;
-        var item = new QueuedLaunch { Account = account, Target = target, RejoinAttempts = rejoinAttempts };
+        var item = new QueuedLaunch { Account = account, Target = target, RejoinAttempts = rejoinAttempts, FpsOverride = fpsOverride, Group = group };
         if (front) Items.Insert(0, item); else Items.Add(item);
+        if (!IsActive) { BatchDone = 0; BatchTotal = 0; IsActive = true; }
+        BatchTotal++;
         _app.RefreshStatuses();
         _ = RunAsync();
     }
@@ -72,6 +98,7 @@ public sealed partial class LaunchQueue : ObservableObject
 
                 if (!await WaitForRoomAsync(item)) continue;
                 if (!await WaitForDelayAsync(item)) continue;
+                if (!await WaitForLeaderServerAsync(item)) continue;
 
                 Items.Remove(item);
                 StatusText = $"Opening {item.Name}…";
@@ -84,8 +111,9 @@ public sealed partial class LaunchQueue : ObservableObject
                 }
                 catch (Exception ex)
                 {
-                    _app.Log($"{item.Name}: {ex.Message}", problem: true);
+                    _app.LogError($"{item.Name} couldn't launch: {ex.Message}", ex);
                 }
+                BatchDone++;
                 _app.RefreshStatuses();
             }
         }
@@ -96,7 +124,40 @@ public sealed partial class LaunchQueue : ObservableObject
             StatusText = "Nothing queued";
             CountdownText = "";
             CountdownProgress = 0;
+            _ = HidePillSoonAsync();
         }
+    }
+
+    /// <summary>Leave the finished "3/3" visible for a moment before the pill disappears.</summary>
+    private async Task HidePillSoonAsync()
+    {
+        await Task.Delay(4000);
+        if (Items.Count == 0 && !_running) IsActive = false;
+    }
+
+    /// <summary>
+    /// "Same server": followers wait until the leader's window has joined (its server ID shows up in Roblox's log),
+    /// then join that exact server. Gives up after 2 minutes and joins any server instead.
+    /// </summary>
+    private async Task<bool> WaitForLeaderServerAsync(QueuedLaunch item)
+    {
+        if (item.Group is not { } g || g.Leader == item.Account || item.Target.LinkCode != null) return Items.Contains(item);
+        var until = DateTime.Now.AddMinutes(2);
+        while (DateTime.Now < until)
+        {
+            if (!Items.Contains(item)) return false;
+            var leaderWindow = _app.Tracker.Running.FirstOrDefault(r => r.Account == g.Leader);
+            if (leaderWindow?.JobId is { } job && leaderWindow.PlaceId == item.Target.PlaceId)
+            {
+                item.Target = item.Target with { JobId = job };
+                return true;
+            }
+            StatusText = $"Waiting for {g.Leader.Username} to join a server";
+            CountdownText = "";
+            await Task.Delay(1000);
+        }
+        _app.Log($"{item.Name}: couldn't find {g.Leader.Username}'s server, joining any server", problem: true);
+        return Items.Contains(item);
     }
 
     /// <returns>false if the item was removed while waiting.</returns>

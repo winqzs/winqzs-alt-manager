@@ -30,7 +30,7 @@ public sealed class SavedPlace
 }
 
 /// <summary>Where to send an account: a place, optionally a private server.</summary>
-public sealed record PlaceTarget(long PlaceId, string? LinkCode, string Label, string? IconUrl = null);
+public sealed record PlaceTarget(long PlaceId, string? LinkCode, string Label, string? IconUrl = null, string? JobId = null);
 
 /// <summary>All user settings. Saved to %AppData%\Winqz\settings.json whenever a value changes.</summary>
 public sealed partial class AppSettings : ObservableObject
@@ -48,7 +48,7 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty] private bool _renameWindows = true;
 
     // Performance
-    [ObservableProperty] private int _fpsCap = 30; // 0 = leave Roblox's default
+    [ObservableProperty] private int _fpsCap; // 0 = no cap (Roblox's own default)
     [ObservableProperty] private bool _lowGraphics = true;
     [ObservableProperty] private bool _lowerPriority = true;
     [ObservableProperty] private bool _pauseOnHighCpu = true;
@@ -58,7 +58,11 @@ public sealed partial class AppSettings : ObservableObject
 
     // Live view
     [ObservableProperty] private bool _hideWindows;
-    [ObservableProperty] private int _captureFps = 2;
+    [ObservableProperty] private string _windowLayout = "Off"; // Off, Fit (tile across the screen), Tiny
+    [ObservableProperty] private int _captureFps = 10;
+
+    /// <summary>Bumped when a default changes so old settings files can be updated once.</summary>
+    public int SettingsVersion { get; set; } = 2;
 
     public List<SavedPlace> SavedPlaces { get; set; } = new();
     public List<SavedPlace> RecentPlaces { get; set; } = new();

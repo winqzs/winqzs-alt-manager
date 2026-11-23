@@ -35,6 +35,11 @@ public sealed partial class LaunchViewModel : ObservableObject
     [ObservableProperty] private string _launchText = "Pick who's playing";
     [ObservableProperty] private bool _showMore;
 
+    // "This launch" options (reset after each launch).
+    [ObservableProperty] private bool _overrideFps;
+    [ObservableProperty] private int _overrideFpsValue = 30;
+    [ObservableProperty] private bool _sameServer;
+
     private PlaceTarget? _target;
     private CancellationTokenSource? _resolveCts;
 
@@ -205,11 +210,15 @@ public sealed partial class LaunchViewModel : ObservableObject
     {
         if (_target == null) return;
         var picked = Picked();
+        var group = SameServer && picked.Count > 1 && _target.LinkCode == null ? new SameServerGroup { Leader = picked[0] } : null;
+        int? fps = OverrideFps ? OverrideFpsValue : null;
         foreach (var a in picked)
         {
-            App.Queue.Enqueue(a, _target);
+            App.Queue.Enqueue(a, _target, fpsOverride: fps, group: group);
             a.IsPicked = false;
         }
+        OverrideFps = false;
+        SameServer = false;
 
         App.RememberRecent(Destination.Trim(), _target, picked.Select(a => a.UserId));
         RecentPlaces.Clear();

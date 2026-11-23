@@ -51,20 +51,20 @@ public partial class MainWindow : Window
         LivePulseScale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
         LivePulseScale.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
         LivePulse.BeginAnimation(OpacityProperty, fade);
+        QueueSpinRotate.BeginAnimation(RotateTransform.AngleProperty,
+            new DoubleAnimation(0, 360, TimeSpan.FromSeconds(1.2)) { RepeatBehavior = RepeatBehavior.Forever });
     }
 
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (DataContext is not MainViewModel vm || Keyboard.Modifiers != ModifierKeys.Control) return;
-        var page = e.Key switch
+        var index = e.Key switch
         {
-            Key.D1 or Key.NumPad1 => Pages.Home,
-            Key.D2 or Key.NumPad2 => Pages.Launch,
-            Key.D3 or Key.NumPad3 => Pages.Live,
-            Key.D4 or Key.NumPad4 => Pages.Accounts,
-            Key.D5 or Key.NumPad5 => Pages.Settings,
-            _ => null,
+            >= Key.D1 and <= Key.D7 => e.Key - Key.D1,
+            >= Key.NumPad1 and <= Key.NumPad7 => e.Key - Key.NumPad1,
+            _ => -1,
         };
+        var page = index >= 0 ? Pages.Order[index] : null;
         if (page != null)
         {
             vm.Navigate(page);
