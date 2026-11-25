@@ -11,6 +11,15 @@ public partial class App : Application
 {
     private AppState? _state;
 
+    /// <summary>Windows is shutting down or signing out, so don't hold it up with questions.</summary>
+    public static bool SessionIsEnding { get; private set; }
+
+    protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+    {
+        SessionIsEnding = true;
+        base.OnSessionEnding(e);
+    }
+
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);

@@ -83,4 +83,24 @@ public partial class MainWindow : Window
         WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
+
+    /// <summary>Runs for the X, Alt+F4 and the taskbar: closing Winqz takes the Roblox windows with it, so ask first.</summary>
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        base.OnClosing(e);
+        if (e.Cancel || App.SessionIsEnding || DataContext is not MainViewModel vm) return;
+
+        var app = vm.Home.App;
+        if (!app.Settings.MultiRoblox && !app.Settings.CloseRobloxOnExit) return;
+        var windows = app.Tracker.Running.Count;
+        if (windows == 0 && app.Tracker.PendingCount == 0 && app.Queue.Items.Count == 0) return;
+
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
+        var warning = new Views.CloseWarningWindow(windows) { Owner = this };
+        if (warning.ShowDialog() == true) return;
+
+        e.Cancel = true;
+        if (warning.MinimizeInstead) WindowState = WindowState.Minimized;
+    }
 }
