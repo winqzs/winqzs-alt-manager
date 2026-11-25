@@ -368,7 +368,7 @@
                         <WrapPanel Margin="0,0,0,8">
                             <ToggleButton Style="{StaticResource ToggleChip}" Content="Lowest graphics" IsChecked="{Binding App.Settings.LowGraphics}" />
                             <ToggleButton Style="{StaticResource ToggleChip}" Content="Hide windows" IsChecked="{Binding App.Settings.HideWindows}" />
-                            <ToggleButton Style="{StaticResource ToggleChip}" Content="Random wait ±10 s" IsChecked="{Binding App.Settings.RandomizeDelay}" />
+                            <ToggleButton Style="{StaticResource ToggleChip}" Content="Random wait" IsChecked="{Binding App.Settings.RandomizeDelay}" />
                             <ToggleButton Style="{StaticResource ToggleChip}" Content="Auto-rejoin" IsChecked="{Binding App.Settings.AutoRejoin}" />
                         </WrapPanel>
 

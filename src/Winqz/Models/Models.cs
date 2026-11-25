@@ -66,4 +66,7 @@ public sealed partial class AppSettings : ObservableObject
 
     public List<SavedPlace> SavedPlaces { get; set; } = new();
     public List<SavedPlace> RecentPlaces { get; set; } = new();
+
+    /// <summary>Roblox's own frame rate setting from before Winqz capped it, so it can be put back.</summary>
+    public int? OriginalFrameCap { get; set; }
 }

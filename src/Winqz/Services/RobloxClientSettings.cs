@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using Winqz.Models;
 
 namespace Winqz.Services;
 
@@ -13,7 +14,7 @@ public static partial class RobloxClientSettings
 {
     private static readonly string LocalAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
 
-    public static void Apply(int fpsCap, bool lowGraphics, Action<string>? log = null)
+    public static void Apply(int fpsCap, bool lowGraphics, AppSettings settings, Action<string>? log = null)
     {
         // 0 = no cap: remove any cap Winqz wrote earlier so Roblox uses its own default.
         foreach (var dir in ClientSettingsFolders())
@@ -22,11 +23,8 @@ public static partial class RobloxClientSettings
             catch (Exception ex) { log?.Invoke($"Could not update FPS cap in {dir}: {ex.Message}"); }
         }
 
-        if (lowGraphics)
-        {
-            try { SetLowestGraphics(); }
-            catch (Exception ex) { log?.Invoke("Could not set lowest graphics: " + ex.Message); }
-        }
+        try { UpdateBasicSettings(fpsCap, lowGraphics, settings); }
+        catch (Exception ex) { log?.Invoke("Could not set Roblox graphics/FPS: " + ex.Message); }
     }
 
     private static IEnumerable<string> ClientSettingsFolders()
@@ -55,18 +53,39 @@ public static partial class RobloxClientSettings
         File.WriteAllText(file, json.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
     }
 
-    private static void SetLowestGraphics()
+    /// <summary>Graphics level and Roblox's own "Maximum frame rate". Your own frame rate choice is put back when there is no cap.</summary>
+    private static void UpdateBasicSettings(int fps, bool lowGraphics, AppSettings settings)
     {
         var file = Path.Combine(LocalAppData, "Roblox", "GlobalBasicSettings_13.xml");
         if (!File.Exists(file)) return;
         var xml = File.ReadAllText(file);
-        xml = SavedQuality().Replace(xml, m => m.Groups[1].Value + "1" + m.Groups[2].Value);
-        xml = GraphicsMode().Replace(xml, m => m.Groups[1].Value + "1" + m.Groups[2].Value);
-        File.WriteAllText(file, xml);
+        var before = xml;
+        if (lowGraphics)
+        {
+            xml = SavedQuality().Replace(xml, m => m.Groups[1].Value + "1" + m.Groups[2].Value);
+            xml = GraphicsMode().Replace(xml, m => m.Groups[1].Value + "1" + m.Groups[2].Value);
+        }
+        var current = FrameCap().Match(xml);
+        if (current.Success)
+        {
+            int? wanted = fps > 0 ? fps : settings.OriginalFrameCap;
+            if (fps > 0) settings.OriginalFrameCap ??= int.Parse(current.Groups[2].Value);
+            else settings.OriginalFrameCap = null;
+            if (wanted is { } cap) xml = FrameCap().Replace(xml, m => m.Groups[1].Value + cap + m.Groups[3].Value);
+        }
+        if (xml == before) return;
+        for (var attempt = 1; ; attempt++)
+        {
+            try { File.WriteAllText(file, xml); return; }
+            catch (IOException) when (attempt < 5) { Thread.Sleep(80); } // another window is saving it
+        }
     }
 
     [GeneratedRegex(@"(<token name=""SavedQualityLevel"">)\d+(</token>)")]
     private static partial Regex SavedQuality();
+
+    [GeneratedRegex(@"(<int name=""FramerateCap"">)(-?\d+)(</int>)")]
+    private static partial Regex FrameCap();
 
     [GeneratedRegex(@"(<int name=""GraphicsQualityLevel"">)\d+(</int>)")]
     private static partial Regex GraphicsMode();

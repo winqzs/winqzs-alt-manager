@@ -58,7 +58,11 @@ public sealed partial class RobloxInstance : ObservableObject
 
     partial void OnDetectedNameChanged(string? value) => OnPropertyChanged(nameof(Name));
     partial void OnDetectedAvatarUrlChanged(string? value) => OnPropertyChanged(nameof(AvatarUrl));
-    partial void OnAccountChanged(AccountItem? value) => OnPropertyChanged(nameof(AvatarUrl));
+    partial void OnAccountChanged(AccountItem? value)
+    {
+        WindowPrepared = false; // the window options apply once we know whose window it is
+        OnPropertyChanged(nameof(AvatarUrl));
+    }
 
     /// <summary>Saved account's avatar, or the avatar of whoever the log says is signed in.</summary>
     public string? AvatarUrl => Account?.AvatarUrl ?? DetectedAvatarUrl;
@@ -113,7 +117,12 @@ public sealed partial class RobloxInstance : ObservableObject
             RamText = FormatMb(RamMb);
             OnPropertyChanged(nameof(RamMb));
             OnPropertyChanged(nameof(RamPercent));
-            if (Hwnd == IntPtr.Zero && Process.MainWindowHandle != IntPtr.Zero) Hwnd = Process.MainWindowHandle;
+            // Roblox can replace its start-up window; follow it and apply the window options again.
+            if ((Hwnd == IntPtr.Zero || !Native.IsWindow(Hwnd)) && Process.MainWindowHandle != IntPtr.Zero)
+            {
+                Hwnd = Process.MainWindowHandle;
+                WindowPrepared = false;
+            }
         }
         catch { /* exiting */ }
 
@@ -144,7 +153,7 @@ public sealed partial class ClosedSession : ObservableObject
 /// <summary>Finds the Roblox windows we launch, keeps their stats fresh and notices when they close.</summary>
 public sealed class InstanceTracker
 {
-    private sealed record Pending(AccountItem Account, PlaceTarget Target, HashSet<int> KnownPids, DateTime Since, int RejoinAttempts);
+    private sealed record Pending(AccountItem Account, PlaceTarget Target, HashSet<int> KnownPids, DateTime Since, int RejoinAttempts, int? Pid = null);
 
     private readonly AppState _app;
     private readonly List<Pending> _pending = new();
@@ -181,9 +190,9 @@ public sealed class InstanceTracker
         return ids;
     }
 
-    public void ExpectLaunch(AccountItem account, PlaceTarget target, HashSet<int> knownPids, int rejoinAttempts)
+    public void ExpectLaunch(AccountItem account, PlaceTarget target, HashSet<int> knownPids, int rejoinAttempts, int? pid = null)
     {
-        _pending.Add(new Pending(account, target, knownPids, DateTime.Now, rejoinAttempts));
+        _pending.Add(new Pending(account, target, knownPids, DateTime.Now, rejoinAttempts, pid));
         Changed?.Invoke();
     }
 
@@ -210,8 +219,11 @@ public sealed class InstanceTracker
         {
             // Prefer a new process that already has a window; Roblox can also start windowless helpers.
             var fresh = procs.Where(p => !pending.KnownPids.Contains(p.Id) && !tracked.Contains(p.Id)).ToList();
-            var proc = fresh.FirstOrDefault(HasWindow)
-                       ?? ((DateTime.Now - pending.Since).TotalSeconds > 25 ? fresh.FirstOrDefault() : null);
+            // Started directly: we know exactly which process it is. Only guess if that one is gone.
+            var own = pending.Pid is { } id ? fresh.FirstOrDefault(p => p.Id == id) : null;
+            var candidates = own != null ? [own] : fresh.Where(p => _pending.All(o => o.Pid != p.Id)).ToList();
+            var proc = candidates.FirstOrDefault(HasWindow)
+                       ?? ((DateTime.Now - pending.Since).TotalSeconds > 25 ? candidates.FirstOrDefault() : null);
             if (proc != null)
             {
                 _pending.Remove(pending);
@@ -436,7 +448,11 @@ public sealed class InstanceTracker
         var s = _app.Settings;
         try
         {
-            if (s.LowerPriority) inst.Process.PriorityClass = ProcessPriorityClass.BelowNormal;
+            if (s.LowerPriority)
+            {
+                inst.Process.PriorityClass = ProcessPriorityClass.BelowNormal;
+                inst.IsLowPriority = true;
+            }
         }
         catch { }
         if (s.RenameWindows) Native.SetWindowText(inst.Hwnd, $"Roblox · {inst.Name}");

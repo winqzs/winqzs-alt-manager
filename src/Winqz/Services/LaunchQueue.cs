@@ -99,6 +99,7 @@ public sealed partial class LaunchQueue : ObservableObject
                 if (!await WaitForRoomAsync(item)) continue;
                 if (!await WaitForDelayAsync(item)) continue;
                 if (!await WaitForLeaderServerAsync(item)) continue;
+                if (!await WaitForPreviousWindowAsync(item)) continue;
 
                 Items.Remove(item);
                 StatusText = $"Opening {item.Name}…";
@@ -160,6 +161,19 @@ public sealed partial class LaunchQueue : ObservableObject
         return Items.Contains(item);
     }
 
+    /// <summary>One window at a time: two starting together can read each other's settings. Gives up after 40 s.</summary>
+    private async Task<bool> WaitForPreviousWindowAsync(QueuedLaunch item)
+    {
+        var until = DateTime.Now.AddSeconds(40);
+        while (Items.Contains(item) && (IsPaused || (_app.Tracker.PendingCount > 0 && DateTime.Now < until)))
+        {
+            StatusText = IsPaused ? "Paused" : "Waiting for the previous window to open";
+            CountdownText = "";
+            await Task.Delay(500);
+        }
+        return Items.Contains(item);
+    }
+
     /// <returns>false if the item was removed while waiting.</returns>
     private async Task<bool> WaitForRoomAsync(QueuedLaunch item)
     {
@@ -182,7 +196,8 @@ public sealed partial class LaunchQueue : ObservableObject
         if (_lastLaunch is not { } last) return Items.Contains(item);
 
         var s = _app.Settings;
-        var seconds = s.LaunchDelaySeconds + (s.RandomizeDelay ? Random.Shared.Next(-10, 11) : 0);
+        var spread = Math.Min(10, (int)(s.LaunchDelaySeconds / 2)); // short waits must not drop to nothing
+        var seconds = s.LaunchDelaySeconds + (s.RandomizeDelay ? Random.Shared.Next(-spread, spread + 1) : 0);
         var total = TimeSpan.FromSeconds(Math.Max(1, seconds));
         var until = last + total;
         _skip = false;
