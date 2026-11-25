@@ -353,6 +353,14 @@ public sealed partial class AppState : ObservableObject, IDisposable
     public async Task LaunchAsync(QueuedLaunch item)
     {
         var account = item.Account;
+
+        // Starting a window while Roblox is installing can make the installer close the others.
+        for (var i = 0; i < 180 && RobloxInstall.InstallerRunning(); i++)
+        {
+            if (i == 0) Log("Roblox is installing an update; waiting for it to finish");
+            await Task.Delay(1000);
+        }
+        var player = await RobloxInstall.FindPlayerAsync();
         string ticket;
         try
         {
@@ -368,11 +376,25 @@ public sealed partial class AppState : ObservableObject, IDisposable
         if (!Multi.IsActive && Tracker.Running.Count > 0)
             Log("Multi-Roblox is off — Roblox may close your other window", problem: true);
 
-        RobloxClientSettings.Apply(item.FpsOverride ?? Settings.FpsCap, Settings.LowGraphics, m => Log(m, problem: true));
+        RobloxClientSettings.Apply(item.FpsOverride ?? Settings.FpsCap, Settings.LowGraphics, Settings, m => Log(m, problem: true));
+        SaveSettingsNow();
 
         var known = InstanceTracker.CurrentRobloxPids();
-        Process.Start(new ProcessStartInfo(RobloxApi.BuildLaunchUri(ticket, item.Target)) { UseShellExecute = true });
-        Tracker.ExpectLaunch(account, item.Target, known, item.RejoinAttempts);
+        var uri = RobloxApi.BuildLaunchUri(ticket, item.Target);
+        int? pid = null;
+        if (player != null)
+        {
+            var start = new ProcessStartInfo(player) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(player)! };
+            start.ArgumentList.Add(uri);
+            using var started = Process.Start(start);
+            pid = started?.Id;
+        }
+        else
+        {
+            Log("Opening Roblox through its link; it may update first");
+            using var started = Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true });
+        }
+        Tracker.ExpectLaunch(account, item.Target, known, item.RejoinAttempts, pid);
 
         account.Model.LastLaunched = DateTimeOffset.Now;
         account.RefreshLastLaunched();
