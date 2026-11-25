@@ -4,3 +4,11 @@ obj/
 *.user
 *.suo
 publish/
+
+# Never commit account data
+AccountData.json*
+accounts.vault*
+vault.key
+WinqzSettings.json
+RecentGames.json
+*.winqz

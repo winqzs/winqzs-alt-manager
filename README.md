@@ -48,7 +48,20 @@ dotnet publish src/Winqz -c Release -o publish
 
 ## Your data
 
-Everything lives in `%AppData%\Winqz`:
+Winqz saves to `%AppData%\Winqz` unless its own folder is set up for data. If `AccountData.json`, `AccountData.json.backup` or `WinqzSettings.json` is next to `Winqz.exe`, everything is saved there instead:
+
+| Next to `Winqz.exe` | In `%AppData%\Winqz` |
+| --- | --- |
+| `AccountData.json` | `accounts.vault` |
+| `AccountData.json.backup` (previous version, used if the main file is missing or unreadable) | none |
+| `vault.key` | `vault.key` |
+| `WinqzSettings.json` and `RecentGames.json` | `settings.json` |
+| `log.txt` | `logs\` |
+
+- **Starting fresh:** put a file named `WinqzSettings.json` containing `{}` next to `Winqz.exe` before opening it.
+- **Moving existing accounts:** close Winqz, then copy `accounts.vault`, `vault.key` and `settings.json` next to `Winqz.exe` and rename them as above.
+
+Never share a folder that holds these files. What they contain:
 
 - `accounts.vault` — the whole account list (names, groups, notes, logins), encrypted:
   1. **AES-256-GCM** over the entire list (tamper-checked). The key is a random device key, or — with the password lock on — derived from your password with **PBKDF2-SHA256, 600,000 rounds**.
