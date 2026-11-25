@@ -33,6 +33,9 @@ public sealed partial class RobloxInstance : ObservableObject
     public bool ClosedByUser { get; set; }
     public bool RestartedForRam { get; set; }
     public bool DisconnectHandled { get; set; }
+
+    /// <summary>A disconnect seen in the log, acted on only if the client has not rejoined shortly after.</summary>
+    public (string Reason, DateTime At)? PendingDisconnect { get; set; }
     public bool WindowPrepared { get; set; }
 
     /// <summary>Roblox processes that already existed when this window was launched (to re-wait if we claimed the wrong one).</summary>
@@ -306,7 +309,12 @@ public sealed class InstanceTracker
             }
 
             var facts = RobloxLogReader.ReadNew(inst.LogPath, ref inst.LogOffset);
-            if (facts.JobId != null) inst.JobId = facts.JobId;
+            if (facts.JobId != null)
+            {
+                inst.JobId = facts.JobId;
+                inst.PendingDisconnect = null; // joined a server again
+                inst.DisconnectReason = null;
+            }
 
             if (facts.PlaceId is { } placeId && inst.PlaceId != placeId)
             {
@@ -338,7 +346,12 @@ public sealed class InstanceTracker
             }
 
             if (facts.DisconnectReason != null && inst.DisconnectReason == null)
-                OnDisconnected(inst, facts.DisconnectReason);
+                inst.PendingDisconnect ??= (facts.DisconnectReason, DateTime.Now);
+            if (inst.PendingDisconnect is { } lost && DateTime.Now - lost.At > TimeSpan.FromSeconds(20))
+            {
+                inst.PendingDisconnect = null;
+                OnDisconnected(inst, lost.Reason);
+            }
         }
     }
 

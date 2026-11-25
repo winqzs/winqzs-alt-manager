@@ -54,8 +54,11 @@ public static partial class RobloxLogReader
         foreach (Match m in UserIdRx().Matches(text)) userId = long.Parse(m.Groups[1].Value);
         foreach (Match m in JoinRx().Matches(text)) { jobId = m.Groups[1].Value; placeId = long.Parse(m.Groups[2].Value); }
         if (placeId == null) foreach (Match m in PlaceIdRx().Matches(text)) placeId = long.Parse(m.Groups[1].Value);
-        var dc = DisconnectRx().Match(text);
-        if (dc.Success) disconnect = dc.Groups[1].Value.Trim();
+        // Only the newest event counts: a disconnect followed by a join means the client just changed server.
+        // 285 is Roblox leaving on purpose (changing server or going back to its home page), not a lost connection.
+        var lastJoin = JoinRx().Matches(text).LastOrDefault()?.Index ?? -1;
+        var dc = DisconnectRx().Matches(text).LastOrDefault(m => m.Index > lastJoin && !m.Groups[1].Value.Trim().StartsWith("285"));
+        if (dc != null) disconnect = dc.Groups[1].Value.Trim();
 
         return new LogFacts(userId, placeId, jobId, disconnect);
     }
