@@ -32,7 +32,7 @@ public sealed class SavedPlace
 /// <summary>Where to send an account: a place, optionally a private server.</summary>
 public sealed record PlaceTarget(long PlaceId, string? LinkCode, string Label, string? IconUrl = null, string? JobId = null);
 
-/// <summary>All user settings. Saved to %AppData%\Winqz\settings.json whenever a value changes.</summary>
+/// <summary>All user settings. Saved by Storage whenever a value changes.</summary>
 public sealed partial class AppSettings : ObservableObject
 {
     // Launching

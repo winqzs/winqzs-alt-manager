@@ -24,23 +24,46 @@ public sealed class Vault
     private sealed record VaultFile(int V, string Mode, string? Salt, int Iterations, string Data);
 
     private readonly string _dir;
+    private readonly bool _folderNames;
     private byte[]? _key;
     private byte[]? _salt;
 
-    public Vault(string dir) => _dir = dir;
+    public Vault(string dir)
+    {
+        _dir = dir;
+        _folderNames = Storage.UsesFolderNames(dir);
+    }
 
-    private string VaultPath => Path.Combine(_dir, "accounts.vault");
+    private string VaultPath => Path.Combine(_dir, _folderNames ? "AccountData.json" : "accounts.vault");
+    private string BackupPath => VaultPath + ".backup";
     private string KeyPath => Path.Combine(_dir, "vault.key");
     private string LegacyPath => Path.Combine(_dir, "accounts.json");
 
     public bool IsPasswordProtected { get; private set; }
 
     /// <summary>True when a password must be entered before the accounts can be read.</summary>
-    public bool NeedsPassword => File.Exists(VaultPath) && ReadFile()?.Mode == "password";
+    public bool NeedsPassword
+    {
+        get
+        {
+            UseBackupIfMissing();
+            return File.Exists(VaultPath) && ReadFile()?.Mode == "password";
+        }
+    }
+
+    /// <summary>Brings the spare copy back when the accounts file is gone or unreadable.</summary>
+    private void UseBackupIfMissing()
+    {
+        if (!_folderNames || !File.Exists(BackupPath)) return;
+        if (File.Exists(VaultPath) && ReadFile() != null) return;
+        if (File.Exists(VaultPath)) File.Copy(VaultPath, VaultPath + ".damaged", overwrite: true);
+        File.Copy(BackupPath, VaultPath, overwrite: true);
+    }
 
     /// <summary>Opens the vault. Throws <see cref="CryptographicException"/> on a wrong password.</summary>
     public List<Account> Unlock(string? password)
     {
+        UseBackupIfMissing();
         if (!File.Exists(VaultPath))
         {
             // First run (or upgrade from the old plain accounts.json): create a device-key vault.
@@ -62,6 +85,8 @@ public sealed class Vault
         }
         else
         {
+            // Never make a new key here: it could not open the existing accounts.
+            if (!File.Exists(KeyPath)) throw new CryptographicException("vault.key is missing from " + _dir + ". Put it back from a backup, then open Winqz again.");
             _key = LoadOrCreateDeviceKey();
             IsPasswordProtected = false;
         }
@@ -71,7 +96,7 @@ public sealed class Vault
         return JsonSerializer.Deserialize<List<Account>>(plain) ?? new();
     }
 
-    public void Save(IEnumerable<Account> accounts)
+    public void Save(IEnumerable<Account> accounts, bool replaceBackup = false)
     {
         if (_key == null) throw new InvalidOperationException("Vault is locked.");
         var plain = JsonSerializer.SerializeToUtf8Bytes(accounts.ToList(), Json);
@@ -85,6 +110,12 @@ public sealed class Vault
 
         var tmp = VaultPath + ".tmp";
         File.WriteAllText(tmp, JsonSerializer.Serialize(file, Json));
+        if (_folderNames)
+        {
+            // The backup is the previous version, except after a lock change, when the old one must not stay readable.
+            if (replaceBackup) File.Copy(tmp, BackupPath, overwrite: true);
+            else if (File.Exists(VaultPath)) File.Copy(VaultPath, BackupPath, overwrite: true);
+        }
         File.Move(tmp, VaultPath, overwrite: true);
     }
 
@@ -103,13 +134,14 @@ public sealed class Vault
             _key = DeriveKey(password, _salt, Iterations);
             IsPasswordProtected = true;
         }
-        Save(accounts);
+        Save(accounts, replaceBackup: true);
     }
 
     /// <summary>Deletes all saved accounts (used when the password is forgotten).</summary>
     public void Reset()
     {
         if (File.Exists(VaultPath)) File.Delete(VaultPath);
+        if (_folderNames && File.Exists(BackupPath)) File.Delete(BackupPath);
         _key = null;
         IsPasswordProtected = false;
     }
