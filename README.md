@@ -38,10 +38,10 @@ dotnet publish src/Winqz -c Release -o publish
 | --- | --- |
 | Launching | Gets a one-time sign-in ticket from `auth.roblox.com` with the account's cookie, then opens a `roblox-player:` link for the chosen place (or exact server for Same server). |
 | Finding windows | New Roblox processes are matched to the launch waiting for them, then checked against Roblox's log (`%LocalAppData%\Roblox\logs`): if the signed-in user is different, Winqz fixes the match and keeps waiting for the right window. |
-| Multi-Roblox | Holds Roblox's `ROBLOX_singletonMutex` / `ROBLOX_singletonEvent` before any window opens. Start Winqz before Roblox. |
+| Multi-Roblox | Holds Roblox's `ROBLOX_singletonMutex` / `ROBLOX_singletonEvent` before any window opens. Start Winqz before Roblox. Closing Winqz also closes the open Roblox windows, so it warns you first. |
 | Live view | `PrintWindow` with full-content rendering, shrunk to tile size, only while Home is open. Hidden windows are moved off-screen rather than minimized, because minimized windows stop drawing. |
 | Memory | Private working set per window (the number Task Manager shows); bars are a share of your PC's RAM. "Free up memory" asks Windows to page out unused memory. |
-| Disconnects | Spotted in the Roblox log; with auto-rejoin on, the window is closed and the account goes back to the front of the queue. |
+| Disconnects | Spotted in the Roblox log (server changes are ignored, and Winqz waits 20 s for a rejoin); with auto-rejoin on, the window is closed and the account goes back to the front of the queue. |
 | FPS cap | `DFIntTaskSchedulerTargetFps` in `ClientAppSettings.json` (Roblox's version folder, and Bloxstrap's if installed); removed when set to no cap. |
 | Lowest graphics | Sets `SavedQualityLevel` in `%LocalAppData%\Roblox\GlobalBasicSettings_13.xml`. |
 | PC usage | `GetSystemTimes`, `GlobalMemoryStatusEx`, the "GPU Engine" performance counters and network interface stats. |

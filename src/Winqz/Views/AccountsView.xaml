@@ -267,7 +267,7 @@
                         <Button Style="{StaticResource LinkButton}" Command="{Binding RefreshPresenceCommand}" HorizontalAlignment="Left" ToolTip="Check presence now">
                             <TextBlock FontSize="12" Text="Presence refreshes every minute · refresh now" />
                         </Button>
-                        <TextBlock Text="winqz v0.4" FontFamily="{StaticResource Mono}" FontSize="12" Foreground="{StaticResource Muted}" HorizontalAlignment="Right" />
+                        <TextBlock Text="winqz v0.4.1" FontFamily="{StaticResource Mono}" FontSize="12" Foreground="{StaticResource Muted}" HorizontalAlignment="Right" />
                     </Grid>
                 </Grid>
             </Border>
