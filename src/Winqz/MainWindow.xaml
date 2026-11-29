@@ -44,7 +44,7 @@
                     <Image Source="/Assets/logo.png" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality">
                         <Image.Effect><DropShadowEffect BlurRadius="16" ShadowDepth="0" Opacity="0.25" Color="White" /></Image.Effect>
                     </Image>
-                    <TextBlock Text="winqz" FontWeight="Bold" FontSize="16" Margin="10,0,8,0" VerticalAlignment="Center" />
+                    <TextBlock Text="Test" FontWeight="Bold" FontSize="16" Margin="10,0,8,0" VerticalAlignment="Center" />
                     <Border BorderBrush="{StaticResource Line2}" BorderThickness="1" CornerRadius="9" Padding="7,1" VerticalAlignment="Center">
                         <TextBlock Text="{Binding App.Updates.CurrentText, Mode=OneTime}" FontFamily="{StaticResource Mono}" FontSize="11" Foreground="{StaticResource Muted}" />
                     </Border>
