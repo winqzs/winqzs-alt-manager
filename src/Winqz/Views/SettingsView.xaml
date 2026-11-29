@@ -442,6 +442,27 @@
                         <StackPanel>
                             <Border Style="{StaticResource Row}">
                                 <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Style="{StaticResource PillButton}" Content="Restart" Margin="0,0,8,0" Command="{Binding App.Updates.RestartCommand}"
+                                                Visibility="{Binding App.Updates.IsReadyToRestart, Converter={StaticResource BoolToVis}}" />
+                                        <Button Style="{StaticResource PillButton}" Content="Check now" Command="{Binding App.Updates.CheckNowCommand}" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource RowTitle}">
+                                            <Run Text="Updates · " /><Run Text="{Binding App.Updates.CurrentText, Mode=OneTime}" />
+                                        </TextBlock>
+                                        <TextBlock Style="{StaticResource RowHelp}" Text="{Binding App.Updates.Status}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource Row}">
+                                <DockPanel>
+                                    <CheckBox Style="{StaticResource Switch}" DockPanel.Dock="Right" IsChecked="{Binding S.AutoUpdate}" />
+                                    <StackPanel><TextBlock Style="{StaticResource RowTitle}" Text="Install updates automatically" /><TextBlock Style="{StaticResource RowHelp}" Text="Checks GitHub when Winqz opens and every 6 hours, downloads new versions and checks them against GitHub's checksum. They start the next time you open Winqz." /></StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource Row}">
+                                <DockPanel>
                                     <Button Style="{StaticResource PillButton}" DockPanel.Dock="Right" Content="Open folder" Command="{Binding OpenDataFolderCommand}" VerticalAlignment="Center" />
                                     <StackPanel><TextBlock Style="{StaticResource RowTitle}" Text="Data folder" /><TextBlock Style="{StaticResource RowHelp}" Text="{Binding App.Storage.Dir}" /></StackPanel>
                                 </DockPanel>

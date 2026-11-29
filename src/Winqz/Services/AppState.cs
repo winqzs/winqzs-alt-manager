@@ -40,6 +40,7 @@ public sealed partial class AppState : ObservableObject, IDisposable
     public InstanceTracker Tracker { get; }
     public LaunchQueue Queue { get; }
     public WindowActions Windows { get; }
+    public Updater Updates { get; }
 
     public ObservableCollection<AccountItem> Accounts { get; } = new();
     public ObservableCollection<LogEntry> Activity { get; } = new();
@@ -63,6 +64,7 @@ public sealed partial class AppState : ObservableObject, IDisposable
         Tracker = new InstanceTracker(this);
         Queue = new LaunchQueue(this);
         Windows = new WindowActions(this);
+        Updates = new Updater(this);
 
         _saveSettingsTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(600) };
         _saveSettingsTimer.Tick += (_, _) => { _saveSettingsTimer.Stop(); Storage.SaveSettings(Settings); };
@@ -77,6 +79,7 @@ public sealed partial class AppState : ObservableObject, IDisposable
         if (Settings.MultiRoblox) EnableMulti();
         Monitor.Start();
         Tracker.Start();
+        Updates.Start();
         RefreshStatuses();
         _ = RefreshAvatarsAsync();
 

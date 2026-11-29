@@ -46,7 +46,7 @@
                     </Image>
                     <TextBlock Text="winqz" FontWeight="Bold" FontSize="16" Margin="10,0,8,0" VerticalAlignment="Center" />
                     <Border BorderBrush="{StaticResource Line2}" BorderThickness="1" CornerRadius="9" Padding="7,1" VerticalAlignment="Center">
-                        <TextBlock Text="v0.5.1" FontFamily="{StaticResource Mono}" FontSize="11" Foreground="{StaticResource Muted}" />
+                        <TextBlock Text="{Binding App.Updates.CurrentText, Mode=OneTime}" FontFamily="{StaticResource Mono}" FontSize="11" Foreground="{StaticResource Muted}" />
                     </Border>
                     <Border CornerRadius="9" Padding="8,2" Margin="8,0,0,0" VerticalAlignment="Center" Background="#13241A"
                             ToolTip="Saved accounts are encrypted (AES-256 + Windows DPAPI)">
@@ -66,6 +66,23 @@
                             </TextBlock>
                         </StackPanel>
                     </Border>
+                    <!-- Update downloaded: restart to use it -->
+                    <Button Margin="8,0,0,0" VerticalAlignment="Center" Cursor="Hand" WindowChrome.IsHitTestVisibleInChrome="True"
+                            Command="{Binding App.Updates.RestartCommand}" ToolTip="Restart Winqz to use the new version"
+                            Visibility="{Binding App.Updates.IsReadyToRestart, Converter={StaticResource BoolToVis}}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="b" CornerRadius="9" Padding="9,2" Background="#16233A">
+                                    <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Blue}">
+                                        <Run Text="{Binding App.Updates.ReadyVersion, Mode=OneWay}" /><Run Text=" ready · Restart" />
+                                    </TextBlock>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#1E3150" /></Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
