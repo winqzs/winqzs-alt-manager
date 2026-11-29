@@ -63,16 +63,10 @@
                     </StackPanel>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <Button Style="{StaticResource PillButton}" Height="42" Padding="18,0" Margin="0,0,8,0" Command="{Binding StopAllCommand}" Foreground="{StaticResource Red}">
+                    <Button Style="{StaticResource PillButton}" Height="42" Padding="18,0" Command="{Binding StopAllCommand}" Foreground="{StaticResource Red}">
                         <StackPanel Orientation="Horizontal">
                             <Rectangle Width="10" Height="10" RadiusX="2" RadiusY="2" Fill="{StaticResource Red}" Margin="0,0,8,0" VerticalAlignment="Center" />
                             <TextBlock Text="Stop all" />
-                        </StackPanel>
-                    </Button>
-                    <Button Style="{StaticResource PrimaryButton}" Height="42" Padding="20,0" Command="{Binding GoLaunchCommand}">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Data="{StaticResource IconPlay}" Fill="{StaticResource Bg}" Width="11" Height="11" Stretch="Uniform" Margin="0,0,9,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Play" />
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -151,67 +145,6 @@
                 </Border>
             </Grid>
 
-            <!-- Quick play -->
-            <StackPanel Margin="0,0,0,24" Visibility="{Binding QuickPlay.Count, Converter={StaticResource NonZeroToVis}}">
-                <Grid Margin="0,0,0,12">
-                    <TextBlock Style="{StaticResource H2}" FontSize="19" Text="Quick play" />
-                    <TextBlock Style="{StaticResource Sub}" Text="Your favourite games with the accounts that played them last" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                </Grid>
-                <ItemsControl ItemsSource="{Binding QuickPlay}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate><UniformGrid Columns="3" VerticalAlignment="Top" /></ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="{x:Type vm:QuickPlayItem}">
-                            <Border x:Name="qp" Style="{StaticResource Card}" Padding="12" Margin="0,0,12,12">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <Border Width="48" Height="48" CornerRadius="12" Background="#222">
-                                        <Border CornerRadius="12">
-                                            <Border.Background><ImageBrush ImageSource="{Binding IconUrl, TargetNullValue={x:Null}}" Stretch="UniformToFill" /></Border.Background>
-                                        </Border>
-                                    </Border>
-                                    <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
-                                        <StackPanel Orientation="Horizontal">
-                                            <Path Style="{StaticResource Icon}" Data="{StaticResource IconStar}" Width="10" Height="10" Stroke="{StaticResource Amber}" Fill="{StaticResource Amber}"
-                                                  StrokeThickness="1.5" Margin="0,0,6,0" Visibility="{Binding IsFavourite, Converter={StaticResource BoolToVis}}" />
-                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
-                                        <TextBlock Text="{Binding WhoText}" FontSize="12" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
-                                    </StackPanel>
-                                    <!-- Stacked avatars -->
-                                    <ItemsControl Grid.Column="2" ItemsSource="{Binding Faces}" VerticalAlignment="Center" Margin="0,0,10,0">
-                                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Grid Width="26" Height="26" Margin="-7,0,0,0">
-                                                    <Ellipse Fill="#2A2A2C" Stroke="#141415" StrokeThickness="2" />
-                                                    <Ellipse Margin="2">
-                                                        <Ellipse.Fill><ImageBrush ImageSource="{Binding AvatarUrl, TargetNullValue={x:Null}}" Stretch="UniformToFill" /></Ellipse.Fill>
-                                                    </Ellipse>
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                    <Button Grid.Column="3" Style="{StaticResource PrimaryButton}" Height="36" Padding="14,0" VerticalAlignment="Center"
-                                            Command="{Binding DataContext.PlayNowCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <Path Data="{StaticResource IconPlay}" Fill="{StaticResource Bg}" Width="9" Height="9" Stretch="Uniform" Margin="0,0,7,0" VerticalAlignment="Center" />
-                                            <TextBlock Text="{Binding ButtonText}" />
-                                        </StackPanel>
-                                    </Button>
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </StackPanel>
-
             <!-- Empty state -->
             <Border Style="{StaticResource Card}" Padding="44" Margin="0,0,0,24"
                     Visibility="{Binding App.Tracker.Running.Count, Converter={StaticResource ZeroToVis}}">
@@ -220,13 +153,7 @@
                         <Path Style="{StaticResource Icon}" Data="{StaticResource IconLive}" Width="24" Height="24" Stroke="{StaticResource TextSoft}" StrokeThickness="1.6" />
                     </Border>
                     <TextBlock Style="{StaticResource H2}" FontSize="18" Text="No Roblox windows open" HorizontalAlignment="Center" />
-                    <TextBlock Style="{StaticResource Sub}" Text="Pick who's playing and where — each window shows up here, live." HorizontalAlignment="Center" Margin="0,6,0,18" />
-                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding GoLaunchCommand}" HorizontalAlignment="Center" Height="42" Padding="22,0">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Data="{StaticResource IconPlay}" Fill="{StaticResource Bg}" Width="11" Height="11" Stretch="Uniform" Margin="0,0,9,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Choose who's playing" />
-                        </StackPanel>
-                    </Button>
+                    <TextBlock Style="{StaticResource Sub}" Text="Launch accounts from the Play tab — each window shows up here, live." HorizontalAlignment="Center" Margin="0,6,0,0" />
                 </StackPanel>
             </Border>
 
@@ -488,12 +415,6 @@
                         <Grid Margin="0,0,0,6">
                             <TextBlock Style="{StaticResource H2}" Text="Recently closed" VerticalAlignment="Center" />
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                <Button Style="{StaticResource PillButton}" Command="{Binding RelaunchAllCommand}" Margin="0,0,6,0">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Path Data="{StaticResource IconPlay}" Fill="{StaticResource Text}" Width="9" Height="9" Stretch="Uniform" Margin="0,0,7,0" VerticalAlignment="Center" />
-                                        <TextBlock Text="Play all again" />
-                                    </StackPanel>
-                                </Button>
                                 <Button Style="{StaticResource PillButton}" Content="Clear" Command="{Binding ClearRecentCommand}" />
                             </StackPanel>
                         </Grid>
@@ -520,9 +441,6 @@
                                             <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />
                                             <TextBlock Grid.Column="2" Text="{Binding Reason}" Style="{StaticResource ReasonText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                             <TextBlock Grid.Column="3" Text="{Binding Ago}" Style="{StaticResource Num}" FontSize="12" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="10,0" />
-                                            <Button Grid.Column="4" Style="{StaticResource PillButton}" Content="Play again"
-                                                    Visibility="{Binding CanRelaunch, Converter={StaticResource BoolToVis}}"
-                                                    Command="{Binding DataContext.RelaunchCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
