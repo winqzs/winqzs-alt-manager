@@ -10,6 +10,7 @@ namespace Winqz;
 public partial class App : Application
 {
     private AppState? _state;
+    private bool _restartAfterExit;
 
     /// <summary>Windows is shutting down or signing out, so don't hold it up with questions.</summary>
     public static bool SessionIsEnding { get; private set; }
@@ -75,6 +76,12 @@ public partial class App : Application
         var main = new MainWindow { DataContext = vm };
         MainWindow = main;
         main.Closed += (_, _) => Shutdown();
+        _state.Updates.RestartRequested += () =>
+        {
+            _restartAfterExit = true;
+            main.Close(); // asks first if Roblox windows would close
+            if (main.IsVisible) _restartAfterExit = false; // they chose to keep Winqz open
+        };
         main.Show();
         await splash.FadeOutAsync();
         splash.Close();
@@ -86,6 +93,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         _state?.Dispose();
+        if (_restartAfterExit) Updater.LaunchNewVersion();
         CleanBrowserProfiles(includeCurrent: true);
         base.OnExit(e);
     }

@@ -32,6 +32,10 @@ Or build a release folder:
 dotnet publish src/Winqz -c Release -o publish
 ```
 
+## Updates
+
+From v0.6.0, the downloaded `Winqz.exe` updates itself. It checks this repo's latest release when it opens and every 6 hours, downloads the new zip and only installs it if it matches GitHub's SHA-256 checksum and contains the expected version. The new version starts the next time Winqz opens, or right away with **Restart** in the top bar, which still asks before closing open Roblox windows. Turn off **Install updates automatically** in Settings → App & data to install updates yourself with **Check now**. Copies built from source don't update themselves.
+
 ## How it works
 
 | Piece | How |

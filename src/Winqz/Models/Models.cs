@@ -45,6 +45,9 @@ public sealed partial class AppSettings : ObservableObject
     // Multi-Roblox
     [ObservableProperty] private bool _multiRoblox = true;
     [ObservableProperty] private bool _closeRobloxOnExit;
+
+    /// <summary>Download and install new versions from GitHub by itself.</summary>
+    [ObservableProperty] private bool _autoUpdate = true;
     [ObservableProperty] private bool _renameWindows = true;
 
     // Performance
