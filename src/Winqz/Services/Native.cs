@@ -16,7 +16,7 @@ internal static class Native
     }
 
     public const uint PW_RENDERFULLCONTENT = 0x2;
-    public const int SW_RESTORE = 9;
+    public const int SW_RESTORE = 9, SW_SHOWMINNOACTIVE = 7;
     public const uint SWP_NOSIZE = 0x1, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10;
     public const int GWL_EXSTYLE = -20;
     public const int WS_EX_TOOLWINDOW = 0x80, WS_EX_APPWINDOW = 0x40000;

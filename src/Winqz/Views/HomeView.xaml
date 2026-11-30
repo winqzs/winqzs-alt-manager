@@ -63,6 +63,12 @@
                     </StackPanel>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Style="{StaticResource PillButton}" Height="42" Padding="18,0" Margin="0,0,8,0" Command="{Binding MinimizeAllCommand}" ToolTip="Minimize every Roblox window (their previews pause while minimized)">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource Icon}" Data="{StaticResource IconMin}" Width="11" Height="11" Margin="0,0,8,0" StrokeThickness="2" />
+                            <TextBlock Text="Minimize all" />
+                        </StackPanel>
+                    </Button>
                     <Button Style="{StaticResource PillButton}" Height="42" Padding="18,0" Command="{Binding StopAllCommand}" Foreground="{StaticResource Red}">
                         <StackPanel Orientation="Horizontal">
                             <Rectangle Width="10" Height="10" RadiusX="2" RadiusY="2" Fill="{StaticResource Red}" Margin="0,0,8,0" VerticalAlignment="Center" />
@@ -76,42 +82,7 @@
             <Grid Margin="0,0,0,20">
                 <Border HorizontalAlignment="Right" Background="#111111" BorderBrush="#222222" BorderThickness="1" CornerRadius="22" Padding="8,6,6,6">
                     <StackPanel Orientation="Horizontal">
-                        <Border CornerRadius="11" Padding="10,4" VerticalAlignment="Center">
-                            <Border.Style>
-                                <Style TargetType="Border">
-                                    <Setter Property="Background" Value="{StaticResource GreenBg}" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding RoomIsTight}" Value="True">
-                                            <Setter Property="Background" Value="{StaticResource AmberBg}" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
-                            <StackPanel Orientation="Horizontal">
-                                <Ellipse Width="6" Height="6" Margin="0,0,6,0" VerticalAlignment="Center">
-                                    <Ellipse.Style>
-                                        <Style TargetType="Ellipse">
-                                            <Setter Property="Fill" Value="{StaticResource Green}" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding RoomIsTight}" Value="True"><Setter Property="Fill" Value="{StaticResource Amber}" /></DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Ellipse.Style>
-                                </Ellipse>
-                                <TextBlock Text="{Binding RoomText}" FontSize="12" FontWeight="SemiBold">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Foreground" Value="{StaticResource Green}" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding RoomIsTight}" Value="True"><Setter Property="Foreground" Value="{StaticResource Amber}" /></DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                            </StackPanel>
-                        </Border>
-
-                        <TextBlock Text="CPU" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center" Margin="16,0,8,0" />
+                        <TextBlock Text="CPU" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center" Margin="8,0,8,0" />
                         <ProgressBar Style="{StaticResource Meter}" Width="32" Maximum="100" Value="{Binding App.Monitor.CpuPercent, Mode=OneWay}" VerticalAlignment="Center" />
                         <TextBlock FontSize="13" FontWeight="SemiBold" MinWidth="40" TextAlignment="Right" VerticalAlignment="Center"
                                    Text="{Binding App.Monitor.CpuPercent, StringFormat={}{0:0}%}" />

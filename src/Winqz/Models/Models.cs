@@ -53,6 +53,9 @@ public sealed partial class AppSettings : ObservableObject
     // Performance
     [ObservableProperty] private int _fpsCap; // 0 = no cap (Roblox's own default)
     [ObservableProperty] private bool _lowGraphics = true;
+
+    /// <summary>Set Roblox's master volume to 0 before launching.</summary>
+    [ObservableProperty] private bool _muteRoblox;
     [ObservableProperty] private bool _lowerPriority = true;
     [ObservableProperty] private bool _pauseOnHighCpu = true;
     [ObservableProperty] private int _cpuPauseThreshold = 85;
@@ -72,4 +75,7 @@ public sealed partial class AppSettings : ObservableObject
 
     /// <summary>Roblox's own frame rate setting from before Winqz capped it, so it can be put back.</summary>
     public int? OriginalFrameCap { get; set; }
+
+    /// <summary>Roblox's own volume from before Winqz muted it, so it can be put back.</summary>
+    public string? OriginalVolume { get; set; }
 }

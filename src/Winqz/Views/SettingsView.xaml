@@ -261,6 +261,12 @@
                             </Border>
                             <Border Style="{StaticResource Row}">
                                 <DockPanel>
+                                    <CheckBox Style="{StaticResource Switch}" DockPanel.Dock="Right" IsChecked="{Binding S.MuteRoblox}" />
+                                    <StackPanel><TextBlock Style="{StaticResource RowTitle}" Text="Mute Roblox" /><TextBlock Style="{StaticResource RowHelp}" Text="Sets Roblox's volume to 0 before launching. Turn it off and your old volume comes back for the next window." /></StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Border Style="{StaticResource Row}">
+                                <DockPanel>
                                     <CheckBox Style="{StaticResource Switch}" DockPanel.Dock="Right" IsChecked="{Binding S.LowerPriority}" />
                                     <StackPanel><TextBlock Style="{StaticResource RowTitle}" Text="Lower Roblox's priority" /><TextBlock Style="{StaticResource RowHelp}" Text="Runs Roblox windows 'below normal' so your PC stays responsive." /></StackPanel>
                                 </DockPanel>

@@ -147,6 +147,16 @@ public sealed partial class HomeViewModel : ObservableObject
     [RelayCommand] private void SkipWait() => App.Queue.SkipWait();
     [RelayCommand] private void ClearQueue() => App.Queue.Clear();
     [RelayCommand] private void GoLaunch() => _navigate(Pages.Launch);
+    /// <summary>Minimizes every Roblox window. Minimized windows stop drawing, so their previews pause.</summary>
+    [RelayCommand]
+    private void MinimizeAll()
+    {
+        var count = 0;
+        foreach (var inst in App.Tracker.Running.Where(r => r.Hwnd != IntPtr.Zero))
+            if (Native.ShowWindow(inst.Hwnd, Native.SW_SHOWMINNOACTIVE)) count++;
+        if (count == 0) App.Notify("Nothing to minimize", "No Roblox windows are open.");
+    }
+
     [RelayCommand] private void StopAll()
     {
         App.Queue.Clear();
