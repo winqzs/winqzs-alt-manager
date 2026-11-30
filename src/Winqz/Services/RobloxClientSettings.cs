@@ -73,6 +73,24 @@ public static partial class RobloxClientSettings
             else settings.OriginalFrameCap = null;
             if (wanted is { } cap) xml = FrameCap().Replace(xml, m => m.Groups[1].Value + cap + m.Groups[3].Value);
         }
+        // Mute: volume 0 while on; your own volume comes back when it's turned off.
+        var volume = Volume().Match(xml);
+        if (volume.Success)
+        {
+            string? wantedVolume = null;
+            if (settings.MuteRoblox)
+            {
+                if (volume.Groups[2].Value != "0") settings.OriginalVolume ??= volume.Groups[2].Value;
+                wantedVolume = "0";
+            }
+            else if (settings.OriginalVolume is { } saved)
+            {
+                wantedVolume = saved;
+                settings.OriginalVolume = null;
+            }
+            if (wantedVolume != null) xml = Volume().Replace(xml, m => m.Groups[1].Value + wantedVolume + m.Groups[3].Value);
+        }
+
         if (xml == before) return;
         for (var attempt = 1; ; attempt++)
         {
@@ -83,6 +101,9 @@ public static partial class RobloxClientSettings
 
     [GeneratedRegex(@"(<token name=""SavedQualityLevel"">)\d+(</token>)")]
     private static partial Regex SavedQuality();
+
+    [GeneratedRegex(@"(<float name=""MasterVolume"">)([0-9.eE+-]+)(</float>)")]
+    private static partial Regex Volume();
 
     [GeneratedRegex(@"(<int name=""FramerateCap"">)(-?\d+)(</int>)")]
     private static partial Regex FrameCap();
