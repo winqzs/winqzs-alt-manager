@@ -44,11 +44,11 @@ public sealed partial class SettingsViewModel : ObservableObject
         {
             case "max":
                 S.FpsCap = 15; S.LowGraphics = true; S.LowerPriority = true; S.HideWindows = true;
-                S.MaxRunning = MaxRoom; S.PauseOnHighCpu = true;
+                S.MaxRunning = MaxRoom;
                 break;
             case "balanced":
                 S.FpsCap = 30; S.LowGraphics = true; S.LowerPriority = true; S.HideWindows = false;
-                S.MaxRunning = BalancedRoom; S.PauseOnHighCpu = true;
+                S.MaxRunning = BalancedRoom;
                 break;
             default:
                 S.FpsCap = 0; S.LowGraphics = false; S.LowerPriority = false; S.HideWindows = false;
@@ -67,7 +67,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         get
         {
-            var n = Math.Max(1, S.MaxRunning);
+            var n = S.MaxRunning > 0 ? S.MaxRunning : 8; // with no limit, show 8 as an example
             var secs = (n - 1) * S.LaunchDelaySeconds;
             return $"With these settings, {n} accounts take about {secs / 60}m {secs % 60:00}s to all open and use roughly {n * 0.55:0.#} GB of RAM.";
         }

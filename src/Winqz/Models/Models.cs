@@ -38,7 +38,7 @@ public sealed partial class AppSettings : ObservableObject
     // Launching
     [ObservableProperty] private int _launchDelaySeconds = 45;
     [ObservableProperty] private bool _randomizeDelay = true;
-    [ObservableProperty] private int _maxRunning = 8;
+    [ObservableProperty] private int _maxRunning; // 0 = no limit
     [ObservableProperty] private bool _autoRejoin = true;
     [ObservableProperty] private int _maxRejoinAttempts = 3;
 
@@ -57,7 +57,7 @@ public sealed partial class AppSettings : ObservableObject
     /// <summary>Set Roblox's master volume to 0 before launching.</summary>
     [ObservableProperty] private bool _muteRoblox;
     [ObservableProperty] private bool _lowerPriority = true;
-    [ObservableProperty] private bool _pauseOnHighCpu = true;
+    [ObservableProperty] private bool _pauseOnHighCpu;
     [ObservableProperty] private int _cpuPauseThreshold = 85;
     [ObservableProperty] private bool _restartOnHighRam;
     [ObservableProperty] private double _ramLimitGb = 1.5;
@@ -68,7 +68,7 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty] private int _captureFps = 10;
 
     /// <summary>Bumped when a default changes so old settings files can be updated once.</summary>
-    public int SettingsVersion { get; set; } = 2;
+    public int SettingsVersion { get; set; } = 3;
 
     public List<SavedPlace> SavedPlaces { get; set; } = new();
     public List<SavedPlace> RecentPlaces { get; set; } = new();

@@ -57,7 +57,7 @@ public sealed partial class HomeViewModel : ObservableObject
             (_, 0) => $"{managed} accounts playing",
             _ => $"{managed + other} windows playing",
         };
-        var room = App.Settings.MaxRunning - managed;
+        var room = App.Settings.MaxRunning > 0 ? App.Settings.MaxRunning - managed : int.MaxValue;
         RoomIsTight = room <= 0;
         RoomText = room > 0 ? $"Room for {room} more" : "At max windows";
     }
