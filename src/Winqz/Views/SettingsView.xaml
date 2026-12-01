@@ -116,7 +116,7 @@
                             <Border Style="{StaticResource Row}">
                                 <DockPanel>
                                     <TextBox Style="{StaticResource NumBox}" DockPanel.Dock="Right" Text="{Binding S.MaxRunning, UpdateSourceTrigger=LostFocus}" />
-                                    <StackPanel><TextBlock Style="{StaticResource RowTitle}" Text="Max Roblox windows at once" /><TextBlock Style="{StaticResource RowHelp}" Text="The queue holds the rest until a window closes." /></StackPanel>
+                                    <StackPanel><TextBlock Style="{StaticResource RowTitle}" Text="Max Roblox windows at once" /><TextBlock Style="{StaticResource RowHelp}" Text="0 = no limit (default). Otherwise the queue holds the rest until a window closes." /></StackPanel>
                                 </DockPanel>
                             </Border>
                             <Border Style="{StaticResource Row}">
@@ -277,7 +277,7 @@
                                         <TextBox Style="{StaticResource NumBox}" Text="{Binding S.CpuPauseThreshold, UpdateSourceTrigger=LostFocus}" Margin="0,0,10,0" />
                                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding S.PauseOnHighCpu}" />
                                     </StackPanel>
-                                    <StackPanel><TextBlock Style="{StaticResource RowTitle}" Text="Pause launching above this CPU %" /><TextBlock Style="{StaticResource RowHelp}" Text="The queue waits until total CPU drops below the number." /></StackPanel>
+                                    <StackPanel><TextBlock Style="{StaticResource RowTitle}" Text="Pause launching above this CPU %" /><TextBlock Style="{StaticResource RowHelp}" Text="Off by default. When on, the queue waits until total CPU drops below the number." /></StackPanel>
                                 </DockPanel>
                             </Border>
                             <Border Style="{StaticResource Row}" BorderThickness="0">

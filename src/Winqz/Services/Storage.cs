@@ -44,12 +44,21 @@ public sealed class Storage
                 try { s.RecentPlaces = JsonSerializer.Deserialize<List<SavedPlace>>(File.ReadAllText(RecentPath), Json) ?? new(); }
                 catch { /* only the recent list is lost */ }
             }
+            if (s.SettingsVersion < 3 && text.Contains("\"SettingsVersion\""))
+            {
+                // v3: launching is never held back by a window limit or CPU unless you turn that on.
+                s.MaxRunning = 0;
+                s.PauseOnHighCpu = false;
+                s.SettingsVersion = 3;
+            }
             if (!text.Contains("\"SettingsVersion\""))
             {
                 // v2: no FPS cap by default, smoother previews.
                 s.FpsCap = 0;
                 s.CaptureFps = Math.Max(s.CaptureFps, 10);
-                s.SettingsVersion = 2;
+                s.MaxRunning = 0;
+                s.PauseOnHighCpu = false;
+                s.SettingsVersion = 3;
             }
             return s;
         }

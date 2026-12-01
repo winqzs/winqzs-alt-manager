@@ -182,7 +182,7 @@ public sealed partial class LaunchQueue : ObservableObject
             var s = _app.Settings;
             var busy = _app.Tracker.Running.Count(r => r.IsManaged) + _app.Tracker.PendingCount;
             if (IsPaused) StatusText = "Paused";
-            else if (busy >= s.MaxRunning) StatusText = $"Waiting for a free slot ({s.MaxRunning} max)";
+            else if (s.MaxRunning > 0 && busy >= s.MaxRunning) StatusText = $"Waiting for a free slot ({s.MaxRunning} max)";
             else if (s.PauseOnHighCpu && _app.Monitor.CpuPercent > s.CpuPauseThreshold) StatusText = $"Waiting for CPU to drop below {s.CpuPauseThreshold}%";
             else return true;
             CountdownText = "";
